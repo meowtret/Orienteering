@@ -77,10 +77,10 @@ const kunciMouse = () => { if (sentuh || P.besar) return; try { const q = $('pan
 const lepasMouse = () => { if (document.pointerLockElement) document.exitPointerLock(); };
 const toleh = (dx, dy, k) => { if (!L) return; L.arah = (L.arah + dx * k + TAU) % TAU; L.dongak = jepit(L.dongak - dy * k, -1.2, 1.1); };
 function pasangKanvas(c) {
-  let id = null, lx = 0, ly = 0;
-  c.onpointerdown = e => { if (e.pointerType === 'touch' && !sentuh) setSentuh(true); if (mode !== 'lari') return; id = e.pointerId; lx = e.clientX; ly = e.clientY; try { c.setPointerCapture(id); } catch { } if (e.pointerType !== 'touch') kunciMouse(); };
-  c.onpointermove = e => { if (mode !== 'lari') return; if (document.pointerLockElement === c) return toleh(jepit(e.movementX, -200, 200), jepit(e.movementY, -200, 200), .0021); if (e.pointerId !== id) return; toleh(e.clientX - lx, e.clientY - ly, e.pointerType === 'touch' ? .006 : .004); lx = e.clientX; ly = e.clientY; };
-  c.onpointerup = c.onpointercancel = () => { id = null; };
+  let id = null, lx = 0, ly = 0, ketuk = 0, geser = 0;
+  c.onpointerdown = e => { if (e.pointerType === 'touch' && !sentuh) setSentuh(true); if (mode !== 'lari') return; id = e.pointerId; lx = e.clientX; ly = e.clientY; ketuk = e.timeStamp; geser = 0; if (P.besar && e.pointerType !== 'touch') petaBesar(false); try { c.setPointerCapture(id); } catch { } if (e.pointerType !== 'touch') kunciMouse(); };
+  c.onpointermove = e => { if (mode !== 'lari') return; if (document.pointerLockElement === c) return toleh(jepit(e.movementX, -200, 200), jepit(e.movementY, -200, 200), .0021); if (e.pointerId !== id) return; geser += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly); toleh(e.clientX - lx, e.clientY - ly, e.pointerType === 'touch' ? .006 : .004); lx = e.clientX; ly = e.clientY; };
+  c.onpointerup = c.onpointercancel = e => { if (e.pointerId !== id) return; id = null; if (e.type === 'pointerup' && mode === 'lari' && P.besar && geser < 12 && e.timeStamp - ketuk < 400) petaBesar(false); }; // ketuk di luar peta menutupnya, geser tetap menoleh
 }
 addEventListener('keydown', e => {
   if (mode === 'menu' && e.code === 'Escape' && $('aTutup')) return tutupLayar();
@@ -102,7 +102,7 @@ function pusatkan() { const u = D.lintasan.urutan, i = kakiKe(), a = u[i], b = u
 function petaBesar(v) { P.besar = v; $('petaBungkus').classList.toggle('besar', v); $('alatPeta').hidden = !v; $('lembar').hidden = !v || innerWidth < 560 && D.T.jujur && !D.T.simbolSaja; $('tPeta').textContent = v ? 'Tutup peta' : 'Peta'; if (v) { lepasMouse(); isiLembar(); } }
 function luruskan() { if (pil.tanpaKompas) return pesan('Latihan tanpa kompas: putar peta sendiri dengan mencocokkan medan.'); P.rot = L.arah; }
 function isiLembar() { const l = D.lintasan, s = D.T.simbolSaja, k = kakiKe(); $('lembar').innerHTML = `<table><tr><td colspan="${s ? 4 : 5}"><b>${D.T.nama}</b> ${km(l.lurus)}</td></tr>` + l.titik.map((t, i) => { const [a, b] = Peta.simbol(t); return `<tr class="${i < k ? 'lalu' : i === k ? 'kini' : ''}"><td><b>${t.no}</b></td><td>${t.kode}</td><td>${a}</td><td>${b}</td>${s ? '' : `<td>${t.teks}</td>`}</tr>`; }).join('') + '</table>'; }
-$('alatPeta').onclick = e => { const a = e.target.dataset.a; if (!a) return; e.target.blur(); if (a === 'besar') zum(1.3); if (a === 'kecil') zum(1 / 1.3); if (a === 'kiri') P.rot += .26; if (a === 'kanan') P.rot -= .26; if (a === 'lurus') luruskan(); };
+$('alatPeta').onclick = e => { const a = e.target.dataset.a; if (!a) return; e.target.blur(); if (a === 'tutup') petaBesar(false); if (a === 'besar') zum(1.3); if (a === 'kecil') zum(1 / 1.3); if (a === 'kiri') P.rot += .26; if (a === 'kanan') P.rot -= .26; if (a === 'lurus') luruskan(); };
 const zum = f => { const k = P.besar ? 'zBesar' : 'zKecil'; P[k] = jepit(P[k] * f, .25, 4); };
 { const b = $('peta'), jari = new Map(); let cubit = 0, gerak = 0;
   b.onpointerdown = e => { jari.set(e.pointerId, [e.clientX, e.clientY]); b.setPointerCapture(e.pointerId); gerak = 0; cubit = 0; };

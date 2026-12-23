@@ -82,7 +82,7 @@ input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
 .sentuh #petaBungkus{top:calc(max(14px,env(safe-area-inset-top)) + 60px);bottom:auto;width:min(190px,42vw);height:min(190px,42vh)}
 .sentuh #petaBungkus.besar{width:calc(100vw - 28px);height:min(56vh,calc(100% - 240px))}
 .sentuh #kompas{left:-40px;bottom:-22px;width:78px;height:78px}.sentuh .besar #kompas{left:6px;bottom:6px}
-.sentuh #petaBungkus:not(.besar) #alatPeta{display:none}
+.sentuh #petaBungkus:not(.besar) #alatPeta,.sentuh #alatPeta [data-a=tutup]{display:none}
 .sentuh #pesan{top:auto;bottom:206px}
 /* HP: tegak lalu mendatar */
 @media(max-width:600px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
@@ -154,7 +154,7 @@ input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
   <div id="kanan"><button id="tPosisi" title="Tampilkan posisi (H)">Posisi saya</button><button id="tJeda" title="Jeda (P)">Jeda</button></div>
   <div id="pesan" role="status" hidden></div>
   <div id="petaBungkus"><canvas id="peta" aria-label="Peta lomba"></canvas><div id="lembar" hidden></div>
-    <div id="alatPeta" hidden><button data-a="besar" title="Perbesar">+</button><button data-a="kecil" title="Perkecil">−</button><button data-a="kiri" title="Putar peta ke kiri (Q)">↺</button><button data-a="kanan" title="Putar peta ke kanan (E)">↻</button><button data-a="lurus" title="Luruskan peta dengan kompas (N)">N</button></div>
+    <div id="alatPeta" hidden><button data-a="tutup" title="Tutup peta (M)" aria-label="Tutup peta">×</button><button data-a="besar" title="Perbesar">+</button><button data-a="kecil" title="Perkecil">−</button><button data-a="kiri" title="Putar peta ke kiri (Q)">↺</button><button data-a="kanan" title="Putar peta ke kanan (E)">↻</button><button data-a="lurus" title="Luruskan peta dengan kompas (N)">N</button></div>
     <svg id="kompas" viewBox="-50 -50 100 100" role="img" aria-label="Kompas"><circle r="47" fill="#f4f8f5e6" stroke="#17251d" stroke-width="2"/><g id="cincin"></g><g id="jarum"><path d="M0-36 7 0H-7Z" fill="#d8261c"/><path d="M0 36 7 0H-7Z" fill="#fff" stroke="#17251d"/></g><circle r="3" fill="#17251d"/><path d="M0-49v13" stroke="#17251d" stroke-width="3"/><text id="derajat" y="26" text-anchor="middle" font-family="Barlow,Arial" font-weight="600" font-size="13" fill="#17251d" stroke="#f4f8f5" stroke-width="3" paint-order="stroke"></text></svg></div>
   <div id="bantuTombol"><kbd>W A S D</kbd> gerak <kbd>Shift</kbd> jalan pelan <kbd>R</kbd> lari otomatis<br><kbd>M</kbd> buka peta <kbd>Q E</kbd> putar peta <kbd>N</kbd> luruskan peta <kbd>Spasi</kbd> catat titik</div>
   <div id="tongkat" class="sentuhSaja"><i></i></div>
