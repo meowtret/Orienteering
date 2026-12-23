@@ -26,7 +26,7 @@ function bacaMenu() { return { tingkat: document.querySelector('[name=tingkat]:c
 const kodeBaru = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.random() * 23 | 0]).join('');
 $('kodeAcak').onclick = () => { $('kode').value = kodeBaru(); };
 $('atur').onchange = () => simpanan.tulis('pilihan', { ...bacaMenu(), kode: '', v: 2 });
-$('atur').onsubmit = e => { e.preventDefault(); if (mode === 'menu') mulaiLomba(bacaMenu()); };
+$('atur').onsubmit = e => { e.preventDefault(); Suara.siap(); if (mode === 'menu') mulaiLomba(bacaMenu()); };
 $('belajar').onclick = () => layarBelajar();
 
 const jedaGambar = () => new Promise(r => setTimeout(r, 30));
@@ -59,11 +59,17 @@ async function mulaiLomba(p, pulih) {
   $('mlJudul').textContent = `${T.nama}, medan ${D.kode}`; $('mlIsi').textContent = pulih ? 'Permainan dimuat ulang. Lombamu dilanjutkan dari posisi terakhir.' : `${l.titik.length} titik kontrol, ${km(l.lurus)} garis lurus. Rute acuan ${jam(l.acuan)}. Kamu berdiri di segitiga ungu pada peta.`;
   $('mlTombol').textContent = pulih ? 'Lanjutkan' : 'Ambil peta, mulai waktu'; $('mulaiLayar').hidden = false; $('mlTombol').focus();
 }
-$('mlTombol').onclick = () => { $('mulaiLayar').hidden = true; mode = 'lari'; $('mlTombol').blur(); bunyi(660, .12); kunciMouse(); };
+$('mlTombol').onclick = () => { Suara.siap(); $('mulaiLayar').hidden = true; mode = 'lari'; $('mlTombol').blur(); bunyi(660, .12); kunciMouse(); };
 
 // ---------- suara
-let AC = null; function bunyi(f, d, v = .16, jenis = 'sine') { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const o = AC.createOscillator(), g = AC.createGain(); o.type = jenis; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch { } }
-let desir = null; function tapak(s) { if (!AC) return; try { if (!desir) { desir = AC.createBuffer(1, 4000, AC.sampleRate); const d = desir.getChannelData(0); for (let i = 0; i < 4000; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / 4000) ** 2; } const b = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); b.buffer = desir; f.type = 'lowpass'; f.frequency.value = s === K.JALUR ? 420 : s >= K.HIJAU1 && s <= K.HIJAU3 ? 2600 : s === K.RAWA || s === K.SUNGAI ? 1500 : 900; g.gain.value = .13; b.connect(f).connect(g).connect(AC.destination); b.start(); } catch { } }
+const bunyi = Suara.nada;
+let sekitarNanti = 0; function suaraSekitar(t) { // diperbarui beberapa kali per detik
+  if (t < sekitarNanti) return; sekitarNanti = t + 120; if (mode !== 'lari' || !L) return Suara.sekitar({ aktif: false });
+  const g = D.garisSungai.dekat(L.x, L.y, 45), a = Math.atan2(g.x - L.x, g.y - L.y) - L.arah, ci = Math.floor(L.x / D.SELP), cj = Math.floor(L.y / D.SELP); let n = 0; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (D.pohon(ci + i, cj + j)) n++;
+  Suara.sekitar({ aktif: true, permukaan: D.permukaan(L.x, L.y), laju: L.laju, tenaga: L.tenaga, malam: pil.malam, kabut: pil.kabut, lebat: Math.min(1, n / 16), dSungai: g.d, panSungai: Math.sin(a) * Math.min(1, g.d / 6) });
+}
+function aturVolume(v, sumber) { v = jepit(+v, 0, 100); Suara.setVolume(v / 100); simpanan.tulis('volume', v); for (const i of ['volume', 'jVolume']) if ($(i) && i !== sumber) $(i).value = v; }
+$('volume').oninput = e => aturVolume(e.target.value, 'volume'); $('volume').onchange = () => { Suara.siap(); bunyi(880, .12); };
 
 // ---------- masukan
 const tombol = new Set(), joy = { x: 0, y: 0, id: null };
@@ -83,7 +89,7 @@ addEventListener('keydown', e => {
   switch (e.code) { case 'KeyM': case 'Tab': petaBesar(!P.besar); break; case 'KeyR': setOtomatis(!L.otomatis); break; case 'Space': catat(); break; case 'KeyN': luruskan(); break; case 'KeyH': tampilPosisi(); break; case 'KeyP': jeda(); break; case 'KeyW': case 'KeyS': setOtomatis(false); break; case 'Escape': if (P.besar) petaBesar(false); break; }
 });
 addEventListener('keyup', e => tombol.delete(e.code)); addEventListener('blur', () => tombol.clear());
-document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'lari') jeda(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'lari') jeda(); Suara.sekitar({ aktif: false }); } });
 { const t = $('tongkat'), i = t.firstChild, atur = e => { const r = t.getBoundingClientRect(); let x = (e.clientX - r.left - 62) / 46, y = (e.clientY - r.top - 62) / 46; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } joy.x = x; joy.y = -y; i.style.transform = `translate(${x * 40}px,${y * 40}px)`; };
   t.onpointerdown = e => { joy.id = e.pointerId; t.setPointerCapture(e.pointerId); setOtomatis(false); atur(e); }; t.onpointermove = e => { if (e.pointerId === joy.id) atur(e); }; t.onpointerup = t.onpointercancel = () => { joy.id = null; joy.x = joy.y = 0; i.style.transform = ''; }; }
 function setOtomatis(v) { if (!L) return; L.otomatis = v; $('tLari').textContent = v ? 'Berhenti' : 'Lari otomatis'; }
@@ -152,8 +158,8 @@ let ptAkhir = 0; function pandu(t) { // pemandu untuk tingkat pemula
 
 // ---------- jeda dan layar
 function buka(h, sempit) { lepasMouse(); tombol.clear(); $('layar').innerHTML = `<div class="lembaran ${sempit ? 'sempit' : ''}">${h}</div>`; $('layar').hidden = false; $('layar').querySelector('button')?.focus({ preventScroll: true }); }
-function jeda() { if (mode !== 'lari') return; mode = 'jeda'; buka('<h2>Dijeda</h2><p>Waktu berhenti sampai kamu kembali.</p><button class="utama" id="jLanjut">Lanjutkan lomba</button><button id="jBelajar">Cara membaca peta</button><button id="jUlang">Ulangi dari start</button><button id="jHenti">Akhiri dan lihat hasil</button>', 1); $('jLanjut').onclick = lanjut; $('jBelajar').onclick = () => layarBelajar(1); $('jUlang').onclick = () => mulaiLomba(pil); $('jHenti').onclick = () => selesai('henti'); }
-function lanjut() { $('layar').hidden = true; mode = 'lari'; kunciMouse(); }
+function jeda() { if (mode !== 'lari') return; mode = 'jeda'; buka('<h2>Dijeda</h2><p>Waktu berhenti sampai kamu kembali.</p><label class="volume">Volume suara<input type="range" id="jVolume" min="0" max="100" step="5"></label><button class="utama" id="jLanjut">Lanjutkan lomba</button><button id="jBelajar">Cara membaca peta</button><button id="jUlang">Ulangi dari start</button><button id="jHenti">Akhiri dan lihat hasil</button>', 1); $('jVolume').value = $('volume').value; $('jVolume').oninput = e => aturVolume(e.target.value, 'jVolume'); $('jVolume').onchange = () => bunyi(880, .12); $('jLanjut').onclick = lanjut; $('jBelajar').onclick = () => layarBelajar(1); $('jUlang').onclick = () => mulaiLomba(pil); $('jHenti').onclick = () => selesai('henti'); }
+function lanjut() { Suara.siap(); $('layar').hidden = true; mode = 'lari'; kunciMouse(); }
 function layarBelajar(dariJeda) {
   const s = Peta.svg, kot = (d, w) => `<svg viewBox="0 0 46 34">${w ? `<rect width="46" height="34" fill="${w}"/>` : ''}${d || ''}</svg>`;
   const LG = [[kot('<path d="M2 26q12-20 24-10t20-8M2 33q14-18 25-10t19-8" fill="none" stroke="#c0621a" stroke-width="2"/>'), 'Garis kontur, beda tinggi 5 m. Rapat berarti terjal.'], [kot('', '#fff'), 'Putih: hutan yang bisa dilari'], [kot('', '#ffc54a'), 'Kuning: lahan terbuka, cepat'], [kot('<path d="M15 0h16v34H15z" fill="#8cd07a"/><path d="M31 0h15v34H31z" fill="#3ea04a"/>', '#ccebbe'), 'Hijau: semak, makin tua makin lambat'], [kot('<path d="M0 8h46M0 17h46M0 26h46" stroke="#60b8e4" stroke-width="2"/>'), 'Rawa, lambat'], [kot('<path d="M2 24q12-16 22-8t20-8" fill="none" stroke="#1f9ad6" stroke-width="3"/>'), 'Sungai kecil, bisa diseberangi'], [kot('<ellipse cx="23" cy="17" rx="15" ry="10" fill="#78c8ee" stroke="#16140f" stroke-width="1.5"/>'), 'Kolam, tidak bisa dilewati'], [kot('<path d="M0 11h46" stroke="#16140f" stroke-width="4"/><path d="M0 24h46" stroke="#16140f" stroke-width="2.5" stroke-dasharray="11 4"/>'), 'Jalan dan jalan setapak'], [kot('<circle cx="23" cy="17" r="4.5" fill="#16140f"/>'), 'Batu besar'], [kot('<path d="M5 12h36M9 12v9M18 12v9M28 12v9M37 12v9" stroke="#16140f" stroke-width="3"/>'), 'Tebing. Garis kecil menunjuk ke bawah.'], [kot('<circle cx="13" cy="17" r="4.5" fill="#c0621a"/><path d="M27 12a6 8 0 0 0 12 0" fill="none" stroke="#c0621a" stroke-width="3"/>'), 'Gundukan dan cekungan kecil'], [kot('<rect x="6" y="11" width="12" height="12" fill="#16140f"/><circle cx="33" cy="17" r="6" fill="none" stroke="#1f8a3a" stroke-width="3.5"/>'), 'Pondok dan pohon besar'], [kot('<path d="M12 9l8 14H4z" fill="none" stroke="#b0259c" stroke-width="2.5"/><circle cx="34" cy="17" r="9" fill="none" stroke="#b0259c" stroke-width="2.5"/><path d="M19 17h6" stroke="#b0259c" stroke-width="2.5"/>'), 'Start, lalu titik kontrol. Benderanya tepat di tengah lingkaran.'], [kot('<path d="M12 0v34M34 0v34" stroke="#2b7fc0" stroke-width="1.5"/>'), 'Garis utara, jaraknya 250 m']];
@@ -199,7 +205,7 @@ function maju(dt) {
   const pelan = tombol.has('ShiftLeft') || tombol.has('ShiftRight') || (joy.id !== null && m < .6), s = D.permukaan(L.x, L.y); let mau = 0, ux = 0, uy = 0, lr = 0;
   if (m > .12) { mx /= m; my /= m; const c = Math.cos(L.arah), n = Math.sin(L.arah); ux = my * n + mx * c; uy = my * c - mx * n; const g = D.gradien(L.x, L.y, 2.5); lr = g[0] * ux + g[1] * uy; mau = (pelan ? JALAN : LARI) * (my < -.3 ? .5 : 1) * Math.max(LAJU[s], .12) * D.lajuLereng(lr) * (L.tenaga > 30 ? 1 : .55 + .45 * L.tenaga / 30); mau = Math.max(mau, .5); L.ux = ux; L.uy = uy; }
   L.laju += (mau - L.laju) * Math.min(1, dt * 5); if (L.laju < .03 && !mau) L.laju = 0;
-  if (L.laju) { const [x, y] = D.tabrak(L.x, L.y, L.x + (L.ux || 0) * L.laju * dt, L.y + (L.uy || 0) * L.laju * dt), d = Math.hypot(x - L.x, y - L.y); L.x = x; L.y = y; L.jauh += d; L.langkah += d; if (L.langkah > (pelan ? .8 : 1.35)) { L.langkah = 0; tapak(s); } }
+  if (L.laju) { const [x, y] = D.tabrak(L.x, L.y, L.x + (L.ux || 0) * L.laju * dt, L.y + (L.uy || 0) * L.laju * dt), d = Math.hypot(x - L.x, y - L.y); L.x = x; L.y = y; L.jauh += d; L.langkah += d; if (L.langkah > (pelan ? .8 : 1.35) * Math.max(.45, Math.min(1, L.laju / (pelan ? JALAN : LARI) + .1)) * Math.max(1, +pil.tempo)) { L.langkah = 0; Suara.langkah(s, pelan); } }
   L.tenaga = jepit(L.tenaga + dt * (!mau ? 1.3 : pelan ? .4 : -.045 * (1 + 8 * Math.max(0, lr))), 0, 100);
   L.waktu += dt; if (L.laju < .25) L.diam[L.diam.length - 1] += dt; const j = L.jejak[L.jejak.length - 1]; if (Math.hypot(j[0] - L.x, j[1] - L.y) > 2.5) L.jejak.push([Math.round(L.x * 10) / 10, Math.round(L.y * 10) / 10, Math.round(L.waktu * 10) / 10]);
 }
@@ -210,7 +216,7 @@ function sudutMenu() { // arah kamera menu yang pandangannya ke gerbang start ti
 }
 let akhir = 0, goyang = 0;
 function bingkai(t) {
-  requestAnimationFrame(bingkai); const dn = Math.min(.1, (t - akhir) / 1000); akhir = t; if (!V || mode === 'muat' || mode === 'hasil') return;
+  requestAnimationFrame(bingkai); suaraSekitar(t); const dn = Math.min(.1, (t - akhir) / 1000); akhir = t; if (!V || mode === 'muat' || mode === 'hasil') return;
   if (mode === 'menu' || !L) { const f = D.lintasan.start, k = D._kamera || (D._kamera = sudutMenu()), a0 = k + (tenang ? 0 : Math.sin(t / 14000) * .1), geser = innerWidth > 759 ? .38 : 0, x = f.x - Math.sin(a0) * 8, y = f.y - Math.cos(a0) * 8; V.gambar(x, y, D.tinggi(x, y) + 2.3, a0 - geser, innerWidth > 759 ? .06 : -.28, dn); return; }
   if (mode === 'lari') {
     const k = (tombol.has('ArrowRight') ? 1 : 0) - (tombol.has('ArrowLeft') ? 1 : 0); if (k) toleh(k * dn, 0, 1.9); if (tombol.has('KeyQ')) P.rot += dn * 1.6; if (tombol.has('KeyE')) P.rot -= dn * 1.6;
@@ -227,7 +233,7 @@ function bingkai(t) {
 // ---------- mulai
 async function boot(d) {
   const s = simpanan.baca('pilihan', {}), awal = { tingkat: 'pemula', tempo: '1.5', kualitas: 'otomatis', malam: false, kabut: false, tanpaKompas: false, kontur: false, ...s, ...(s.v === 2 ? {} : { kualitas: 'otomatis' }), kode: kodeHari };
-  isiMenu(d?.pil || awal); requestAnimationFrame(bingkai);
+  aturVolume(simpanan.baca('volume', 70)); isiMenu(d?.pil || awal); requestAnimationFrame(bingkai);
   if (d?.lari) return mulaiLomba(d.pil, d.lari);
   mode = 'muat'; await document.fonts?.ready; await siapkan({ ...bacaMenu() }); mode = 'menu';
 }

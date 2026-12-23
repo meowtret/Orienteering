@@ -41,6 +41,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0 0 8px;font-weight:600}
 input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--jingga);margin:2px 0 0}
 .latih{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.latih label{display:flex;gap:9px;min-height:40px;align-items:center;cursor:pointer}.latih input{margin:0;flex:none}
 .baris{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.baris>label{flex:1 1 120px;font-weight:600}
+.volume{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;font-weight:600;min-height:44px}.volume input{accent-color:var(--jingga);width:100%;height:32px}
 input[type=text],select{display:block;width:100%;min-height:44px;font-size:16px;background:var(--dasar2);border:1px solid var(--garis);border-radius:6px;padding:8px 12px;margin-top:4px}
 input[type=text]{text-transform:uppercase}
 .kecil{font-size:14.5px;color:var(--redup)}
@@ -105,6 +106,7 @@ input[type=text]{text-transform:uppercase}
   <p class="kecil" style="margin-top:-10px">Kode dan tingkat yang sama selalu menghasilkan medan dan lintasan yang sama, jadi bisa dipakai adu waktu.</p>
   <div class="baris"><label for="tempo">Tempo permainan<select id="tempo"><option value="1">1× (waktu nyata)</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
   <label for="kualitas">Grafis<select id="kualitas"><option value="otomatis">Otomatis</option><option value="tinggi">Tinggi</option><option value="sedang">Sedang</option><option value="ringan">Ringan</option></select></label></div>
+  <label class="volume">Volume suara<input type="range" id="volume" min="0" max="100" step="5" value="70"></label>
   <button type="button" id="belajar">Cara membaca peta</button>
   <p class="kecil">Model pohon dan batu diolah dari EZ-Tree (MIT, Daniel Greenheck). Kulit pohon dari Poly Haven (CC0).</p>
   <button class="utama" id="mulai">Mulai lomba</button>
@@ -125,5 +127,5 @@ input[type=text]{text-transform:uppercase}
 <div id="mulaiLayar" hidden><div class="lembaran sempit" style="text-align:center"><h2 id="mlJudul"></h2><p id="mlIsi"></p><button class="utama" id="mlTombol">Ambil peta, mulai waktu</button></div></div>
 <div id="layar" role="dialog" aria-modal="true" hidden></div>
 <div id="muat">Menyiapkan medan…</div>
-<script src="three.min.js"></script><script src="dunia.js"></script><script src="peta.js"></script><script src="adegan.js"></script><script src="main.js"></script>
+<script src="three.min.js"></script><script src="dunia.js"></script><script src="suara.js"></script><script src="peta.js"></script><script src="adegan.js"></script><script src="main.js"></script>
 </body></html>
