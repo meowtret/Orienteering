@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Admin Titik Kontrol</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://ucutslorzdeeonbqxhvj.supabase.co; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12291f"><link rel="icon" href="../ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--dasar:#12291f;--dasar2:#173327;--garis:#3c5c4b;--halus:#2a4a3a;--tinta:#f6f4ea;--redup:#bccbbd;--jingga:#f0641e;--akun:#e76624;--tanpa:#338ced;--kertas:#fffdf5}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--dasar);color:var(--tinta);font:16px/1.5 Barlow,Arial,sans-serif}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:34px}h2{font-size:23px}p{margin:0}a{color:#ffb98f}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--garis);background:var(--dasar2);border-radius:6px;padding:8px 16px;font-weight:600}button:hover{border-color:var(--redup)}button:disabled{opacity:.6;cursor:default}
+button.utama{background:var(--jingga);border-color:var(--jingga);color:#1c0c03}button.utama:hover{background:#ff7d3b}button.tautan{border:0;background:none;padding:8px 0;text-decoration:underline;text-align:left;color:var(--redup)}
+:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
+input{display:block;width:100%;min-height:44px;font-size:16px;background:var(--dasar2);border:1px solid var(--garis);border-radius:6px;padding:8px 12px;margin-top:4px}label{font-weight:600}
+.kecil{font-size:14.5px;color:var(--redup)}.galat{color:#ffb49a}
+#masuk{min-height:100vh;display:grid;place-items:center;padding:20px}#masuk form{width:min(400px,100%);display:grid;gap:16px}
+#isi{max-width:1180px;margin:auto;padding:22px clamp(16px,3vw,32px) 48px;display:grid;gap:34px}
+header,.saring{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}header>div:first-child{flex:1 1 240px}
+.angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-block:1px solid var(--garis)}
+.angka div{padding:16px 16px 14px 0}.angka b{display:block;font-size:42px;line-height:1.1;font-weight:600}.angka .kecil{display:block}
+.tab{display:flex}.tab button{border-radius:0;margin-left:-1px}.tab button:first-child{border-radius:6px 0 0 6px;margin:0}.tab button:last-child{border-radius:0 6px 6px 0}.tab [aria-pressed=true]{background:var(--kertas);color:#17251d}
+section{display:grid;gap:12px;align-content:start}.dua{display:grid;grid-template-columns:3fr 2fr;gap:34px 44px}
+#data{display:grid;gap:34px;transition:opacity .15s}#data.muat{opacity:.5}
+.legenda{display:flex;gap:18px;flex-wrap:wrap;font-size:14.5px;color:var(--redup)}.legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+#grafik{position:relative}#grafik svg{display:block;width:100%;height:230px;overflow:visible}#grafik text{fill:var(--redup);font:13px Barlow,Arial,sans-serif}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--kertas);color:#17251d;border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.45;white-space:nowrap;box-shadow:0 3px 14px #0006}#tip b{font-size:16px}#tip i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:7px}
+.batang{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:9px 14px;align-items:center}.batang span:nth-child(even){display:flex;align-items:center;gap:9px;font-weight:600}.batang i{height:16px;min-width:3px;border-radius:0 4px 4px 0;background:var(--tanpa);flex:none}
+.gulir{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--halus);white-space:nowrap}th{font-size:14px;color:var(--redup);font-weight:500}.n{text-align:right}th:last-child,td:last-child{padding-right:0}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+#cari{max-width:280px;margin:0}
+@media(max-width:800px){.dua{grid-template-columns:minmax(0,1fr)}.angka{grid-template-columns:1fr 1fr}.angka b{font-size:34px}}
+</style></head><body>
+<noscript><p style="padding:20px">Halaman ini memerlukan JavaScript.</p></noscript>
+<main id="masuk" hidden><form id="fMasuk">
+  <div><h1 id="mJudul"></h1><p class="kecil" id="mKet" style="margin-top:6px"></p><p id="mBuka" style="margin-top:8px"><a href="https://supabase.com/dashboard/project/ucutslorzdeeonbqxhvj/sql/new" target="_blank" rel="noopener noreferrer">Buka SQL Editor</a></p></div>
+  <label id="lKode">Kode pemasangan<input name="kode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+  <label>Username admin<input name="nama" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required></label>
+  <label>Kata sandi<input name="sandi" type="password" maxlength="72" required></label>
+  <label id="lUlang">Ulangi kata sandi<input name="ulang" type="password" maxlength="72" autocomplete="new-password"></label>
+  <p class="galat" id="mGalat" role="alert" hidden></p>
+  <button class="utama" id="mTombol"></button><button type="button" class="tautan" id="mGanti"></button>
+</form></main>
+<main id="isi" hidden>
+  <header><div><h1>Admin Titik Kontrol</h1><p class="kecil" id="ket"></p></div><button id="segar">Muat ulang</button><button id="keluar">Keluar</button></header>
+  <p class="galat" id="galat" role="alert" hidden></p>
+  <section><h2>Sejak pencatatan dimulai</h2><div class="angka" id="angka"></div><p class="kecil">Pengunjung dihitung per browser. Orang yang memakai dua perangkat terhitung dua kali, dan pemain yang mendaftar sebelum pencatatan dimulai baru muncul sebagai pengunjung saat ia bermain lagi.</p></section>
+  <div class="saring"><span style="font-weight:600">Rentang waktu</span><div class="tab" id="rentang"><button data-h="7">7 hari</button><button data-h="30">30 hari</button><button data-h="90">90 hari</button></div></div>
+  <div id="data">
+    <section><h2>Pengunjung per hari</h2><div class="legenda"><span><i style="background:var(--akun)"></i>Punya akun</span><span><i style="background:var(--tanpa)"></i>Tanpa akun</span></div><div id="grafik"></div><details><summary>Lihat sebagai tabel</summary><div class="gulir" id="tHarian"></div></details></section>
+    <div class="dua">
+      <section><h2>Lokasi pengunjung</h2><div id="lokasi"></div><details id="dKota"><summary>Rincian per kota</summary><div class="gulir" id="tKota"></div></details><p class="kecil">Perkiraan dari jaringan internet, bukan GPS. Pengguna data seluler sering terbaca di kota lain. <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></p></section>
+      <section><h2>Perangkat</h2><div id="perangkat"></div><h2 style="margin-top:20px">Lomba per tingkat</h2><div class="gulir" id="tingkat"></div></section>
+    </div>
+  </div>
+  <section><div class="saring"><h2 style="flex:1 1 200px">Pemain terdaftar</h2><input id="cari" type="search" placeholder="Cari username" aria-label="Cari username"></div><div class="gulir" id="pemain"></div></section>
+  <section><h2>Hasil terbaru di ranking</h2><div class="gulir" id="hasil"></div></section>
+</main>
+<script src="admin.js"></script></body></html>

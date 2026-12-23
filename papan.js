@@ -38,10 +38,18 @@ function kirimAntrean() { return sedang ||= (async () => {
     antre.simpan(antre.semua().filter(x => x.id !== h.id));
   } } finally { sedang = null; } })(); }
 
+// ---------- statistik untuk halaman admin: nomor acak per browser, tanpa menunggu dan tanpa mengganggu permainan
+function catat(kejadian, tingkat) {
+  if (!online) return;
+  let id = S.baca('pengunjung', null); if (!/^[0-9a-f-]{36}$/.test(id || '')) { id = ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)); S.tulis('pengunjung', id); }
+  fetch(LAYANAN.url.replace(/\/+$/, '') + '/functions/v1/kunjung', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', apikey: LAYANAN.kunci }, body: JSON.stringify({ id, kejadian, tingkat: tingkat || null, token: akun?.token || null }) }).catch(() => { });
+}
+
 G.Papan = {
+  catat,
   online, VERSI, get nama() { return akun?.nama || null; },
-  async daftar(nama, sandi) { cekNama(nama); if (!online) return setAkun({ nama }); if (sandi.length < 6) throw new Galat('sandi'); const j = await panggil('tk_daftar', { p_nama: nama, p_sandi: sandi }); setAkun(j); },
-  async masuk(nama, sandi) { cekNama(nama); const j = await panggil('tk_masuk', { p_nama: nama, p_sandi: sandi }); setAkun(j); await kirimAntrean().catch(() => { }); },
+  async daftar(nama, sandi) { cekNama(nama); if (!online) return setAkun({ nama }); if (sandi.length < 6) throw new Galat('sandi'); const j = await panggil('tk_daftar', { p_nama: nama, p_sandi: sandi }); setAkun(j); catat('akun'); },
+  async masuk(nama, sandi) { cekNama(nama); const j = await panggil('tk_masuk', { p_nama: nama, p_sandi: sandi }); setAkun(j); catat('akun'); await kirimAntrean().catch(() => { }); },
   async keluar() { const t = akun?.token; setAkun(null); if (online && t) await panggil('tk_keluar', { p_token: t }).catch(() => { }); },
   async hapus(sandi) { if (online) await panggil('tk_hapus_akun', { p_token: akun.token, p_sandi: sandi }); else S.tulis('hasilLokal', S.baca('hasilLokal', []).filter(x => x.nama !== akun.nama)); antre.simpan(antre.semua().filter(x => x.nama !== akun.nama)); setAkun(null); },
   // h: {tingkat, kode, latihan, waktu, acuan, tempo}

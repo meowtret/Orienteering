@@ -57,9 +57,9 @@ async function mulaiLomba(p, pulih) {
   $('kompas').style.display = p.tanpaKompas ? 'none' : ''; $('tPosisi').hidden = T.bantuan === null || T.posisi; $('tPosisi').textContent = `Posisi saya (+${T.bantuan} dtk)`; $('pesan').hidden = true;
   hudSasaran(); mode = 'siap';
   $('mlJudul').textContent = `${T.nama}, medan ${D.kode}`; $('mlIsi').textContent = pulih ? 'Permainan dimuat ulang. Lombamu dilanjutkan dari posisi terakhir.' : `${l.titik.length} titik kontrol, ${km(l.lurus)} garis lurus. Rute acuan ${jam(l.acuan)}. Kamu berdiri di segitiga ungu pada peta.`;
-  $('mlTombol').textContent = pulih ? 'Lanjutkan' : 'Ambil peta, mulai waktu'; $('mulaiLayar').hidden = false; $('mlTombol').focus();
+  $('mlTombol').textContent = pulih ? 'Lanjutkan' : 'Ambil peta, mulai waktu'; L.tercatat = !!pulih; $('mulaiLayar').hidden = false; $('mlTombol').focus();
 }
-$('mlTombol').onclick = () => { Suara.siap(); $('mulaiLayar').hidden = true; mode = 'lari'; $('mlTombol').blur(); bunyi(660, .12); kunciMouse(); };
+$('mlTombol').onclick = () => { if (!L.tercatat) { L.tercatat = true; Papan.catat('mulai', pil.tingkat); } Suara.siap(); $('mulaiLayar').hidden = true; mode = 'lari'; $('mlTombol').blur(); bunyi(660, .12); kunciMouse(); };
 
 // ---------- suara
 const bunyi = Suara.nada;
@@ -209,7 +209,7 @@ function layarRanking() {
     try { const d = await (umum ? Papan.umum(t) : Papan.lintasan({ tingkat: t, kode: p.kode, latihan: latihanDari(p) })); if (n === giliran && el.isConnected) el.innerHTML = tabel(d, umum); } catch (x) { if (n !== giliran || !el.isConnected) return; el.innerHTML = `<p class="galat">${aman(x.message)}</p><button>Coba lagi</button>`; el.querySelector('button').onclick = muat; } };
   const tab = $('layar').querySelectorAll('.tab button'); tab.forEach((b, i) => b.onclick = () => { umum = !!i; tab.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); muat(); }); $('rTingkat').onchange = muat; $('rTutup').onclick = tutupLayar; muat();
 }
-document.body.classList.toggle('diClaude', !!window.claude); $('bAkun').onclick = layarAkun; $('bRanking').onclick = layarRanking; segarkanPemain();
+document.body.classList.toggle('diClaude', !!window.claude); $('ketStatistik').hidden = !Papan.online; $('bAkun').onclick = layarAkun; $('bRanking').onclick = layarRanking; segarkanPemain();
 function rankingHasil(el, h) { // h kosong kalau lomba tidak sah
   const c = { tingkat: pil.tingkat, kode: D.kode, latihan: latihanDari(pil) };
   const tampil = async catatan => { el.innerHTML = '<h3>Ranking lintasan ini</h3><p>Memuat ranking…</p>'; let isi; try { isi = tabel(await Papan.lintasan(c), false, 10); } catch (x) { isi = catatan ? '' : `<p class="galat">${aman(x.message)}</p>`; } if (el.isConnected) el.innerHTML = `<h3>Ranking lintasan ini</h3>${catatan ? `<p class="galat">${aman(catatan)}</p>` : ''}${isi}`; };
@@ -220,7 +220,7 @@ function rankingHasil(el, h) { // h kosong kalau lomba tidak sah
 
 // ---------- hasil
 function selesai(status) {
-  mode = 'hasil'; L.jejak.push([L.x, L.y, L.waktu]); bunyi(status === 'sah' ? 988 : 330, .5); $('hud').hidden = true; const l = D.lintasan, total = L.waktu + L.hukuman, sah = L.catat.filter(c => c.benar);
+  mode = 'hasil'; if (status === 'sah') Papan.catat('selesai', pil.tingkat); L.jejak.push([L.x, L.y, L.waktu]); bunyi(status === 'sah' ? 988 : 330, .5); $('hud').hidden = true; const l = D.lintasan, total = L.waktu + L.hukuman, sah = L.catat.filter(c => c.benar);
   const batas = [{ waktu: 0, jauh: 0, n: 0 }, ...sah]; if (status === 'sah') batas.push({ waktu: total, jauh: L.jauh, n: L.jejak.length });
   const kaki = batas.slice(1).map((b, i) => ({ nama: i < l.titik.length ? i + 1 : 'Finis', waktu: b.waktu - batas[i].waktu, jauh: b.jauh - batas[i].jauh, acuan: l.rute[i].waktu, diam: L.diam[i] || 0, a: batas[i].n, b: b.n }));
   const kunci = [D.kode, pil.tingkat, +pil.malam, +pil.kabut, +pil.tanpaKompas, +pil.kontur].join('|'), rekor = simpanan.baca('rekor', {}), lama = rekor[kunci]; if (status === 'sah' && (!lama || total < lama)) { rekor[kunci] = total; simpanan.tulis('rekor', rekor); }
@@ -283,6 +283,7 @@ function bingkai(t) {
 
 // ---------- mulai
 async function boot(d) {
+  if (!d) Papan.catat('buka');
   const s = simpanan.baca('pilihan', {}), awal = { tingkat: 'pemula', tempo: '1.5', kualitas: 'otomatis', malam: false, kabut: false, tanpaKompas: false, kontur: false, ...s, ...(s.v === 2 ? {} : { kualitas: 'otomatis' }), kode: kodeHari };
   aturVolume(simpanan.baca('volume', 70)); isiMenu(d?.pil || awal); requestAnimationFrame(bingkai);
   if (d?.lari) return mulaiLomba(d.pil, d.lari);
