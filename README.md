@@ -1,6 +1,6 @@
-# Titik Kontrol
+# Simulator Orienteering
 
-Game simulator orienteering 3D yang berjalan di browser. Pemain membaca peta dan kompas, memilih rute, lalu menemukan bendera secara berurutan.
+Game orienteering 3D yang berjalan di browser. Pemain membaca peta dan kompas, memilih rute, lalu menemukan bendera secara berurutan.
 
 Main di: https://orienteering.meowtret.id/
 

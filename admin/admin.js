@@ -65,7 +65,7 @@ function lupakan() { token = null; D = null; sessionStorage.removeItem(SIMPAN); 
 let pasang = false;
 function layarMasuk(p, pesan) {
   pasang = p; const f = $('fMasuk').elements; $('isi').hidden = true; $('masuk').hidden = false; $('lKode').hidden = $('lUlang').hidden = $('mBuka').hidden = !p; f.kode.required = f.ulang.required = p; f.sandi.value = f.ulang.value = f.kode.value = ''; f.sandi.autocomplete = p ? 'new-password' : 'current-password';
-  $('mJudul').textContent = p ? 'Pasang sandi admin' : 'Admin Titik Kontrol'; $('mKet').textContent = p ? 'Jalankan select orienteering.kode_admin(); di SQL Editor Supabase, lalu salin kodenya ke sini. Kode berlaku 30 menit dan hanya sekali pakai. Sandi minimal 10 karakter.' : 'Masuk untuk melihat statistik pemain.';
+  $('mJudul').textContent = p ? 'Pasang sandi admin' : 'Admin Simulator Orienteering'; $('mKet').textContent = p ? 'Jalankan select orienteering.kode_admin(); di SQL Editor Supabase, lalu salin kodenya ke sini. Kode berlaku 30 menit dan hanya sekali pakai. Sandi minimal 10 karakter.' : 'Masuk untuk melihat statistik pemain.';
   $('mTombol').textContent = p ? 'Simpan dan masuk' : 'Masuk'; $('mGanti').textContent = p ? 'Kembali ke halaman masuk' : 'Baru pertama kali atau lupa sandi'; $('mGalat').hidden = !pesan; $('mGalat').textContent = pesan || ''; (p ? f.kode : f.nama).focus();
 }
 $('mGanti').onclick = () => layarMasuk(!pasang);
