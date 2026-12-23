@@ -168,6 +168,47 @@ function layarBelajar(dariJeda) {
   $('bTutup').onclick = dariJeda ? lanjut : () => { $('layar').hidden = true; }; $('layar').firstChild.scrollTop = 0;
 }
 
+// ---------- pemain dan ranking
+const LATIHAN = { malam: 'malam', kabut: 'kabut', tanpaKompas: 'tanpa kompas', kontur: 'peta kontur' }, latihanDari = p => Object.keys(LATIHAN).filter(k => p[k]).join(','), namaLatihan = s => s ? ', ' + s.split(',').map(k => LATIHAN[k]).join(', ') : '';
+const desimal = t => String(+t).replace('.', ',') + '×';
+function segarkanPemain() { $('pemainNama').textContent = Papan.nama || 'Belum ada username'; $('bAkun').textContent = Papan.nama ? 'Akun' : 'Buat username'; }
+function tabel(d, umum, maks = 50) {
+  if (!d.baris.length) return `<p>${umum ? 'Belum ada hasil di tingkat ini.' : 'Belum ada hasil di lintasan ini.'} Jadilah yang pertama.</p>`;
+  const b = d.baris.filter((x, i) => i < maks || x.saya);
+  return `<table class="ranking"><thead><tr><th>No.</th><th>Pemain</th>${umum ? '<th>Lintasan</th><th>Poin</th>' : '<th>Tempo</th><th>Waktu</th><th>Poin</th>'}</tr></thead><tbody>${b.map((x, i) => `<tr class="${x.saya ? 'saya' : ''}${i === maks ? ' lompat' : ''}"><td>${+x.no}</td><td>${aman(x.nama)}${x.saya ? ' (kamu)' : ''}</td>${umum ? `<td>${+x.lintasan}</td><td>${+x.poin}</td>` : `<td>${desimal(x.tempo)}</td><td>${jam(+x.waktu)}</td><td>${+x.poin}</td>`}</tr>`).join('')}</tbody></table>${d.jumlah > b.length ? `<p class="kecil">${+d.jumlah} pemain seluruhnya.</p>` : ''}`;
+}
+function formAkun(el, beres) { // dipakai di menu dan di layar hasil
+  let baru = true; const lukis = () => {
+    el.innerHTML = `<form class="akun">${Papan.online ? `<div class="tab"><button type="button" aria-pressed="${baru}">Buat username</button><button type="button" aria-pressed="${!baru}">Sudah punya</button></div>` : ''}<label>Username<input type="text" class="biasa" name="username" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>${Papan.online ? `<label>Kata sandi<input type="password" name="sandi" maxlength="72" autocomplete="${baru ? 'new-password' : 'current-password'}" required></label>` : ''}<p class="kecil">${!Papan.online ? 'Username dan ranking di sini hanya tersimpan di perangkat ini.' : baru ? 'Username terlihat oleh semua pemain. Minimal 6 karakter untuk kata sandi, dan jangan pakai kata sandi akunmu yang lain.' : 'Lupa kata sandi? Hubungi pengelola game.'}</p><p class="galat" role="alert" hidden></p><button class="utama">${!Papan.online ? 'Pakai username ini' : baru ? 'Buat username' : 'Masuk'}</button></form>`;
+    el.querySelectorAll('.tab button').forEach((b, i) => b.onclick = () => { baru = !i; lukis(); el.querySelector('input').focus(); });
+    el.querySelector('form').onsubmit = async e => { e.preventDefault(); e.stopPropagation(); const f = e.target, g = f.querySelector('.galat'), b = f.querySelector('.utama'); if (b.disabled) return; b.disabled = true; g.hidden = true;
+      try { await Papan[baru ? 'daftar' : 'masuk'](f.elements.username.value.trim(), f.elements.sandi?.value || ''); segarkanPemain(); beres(); } catch (x) { g.textContent = x.message; g.hidden = false; b.disabled = false; } };
+  }; lukis();
+}
+const tutupLayar = () => { $('layar').hidden = true; $('layar').innerHTML = ''; };
+function layarAkun() {
+  buka('<h2></h2><div id="akunIsi"></div><button id="aTutup">Kembali ke menu</button>', 1); const h = $('layar').querySelector('h2'); $('aTutup').onclick = tutupLayar;
+  if (!Papan.nama) { h.textContent = 'Username'; formAkun($('akunIsi'), tutupLayar); $('akunIsi').querySelector('input').focus({ preventScroll: true }); return; }
+  h.textContent = Papan.nama; $('akunIsi').innerHTML = `<div class="akun"><button id="aKeluar">${Papan.online ? 'Keluar dari akun' : 'Ganti username'}</button><button id="aHapus">Hapus akun dan semua hasilnya</button></div>`;
+  $('aKeluar').onclick = async () => { await Papan.keluar(); segarkanPemain(); layarAkun(); };
+  $('aHapus').onclick = () => { $('akunIsi').innerHTML = `<form class="akun"><p>Username dan semua hasilmu di ranking akan dihapus. Ini tidak bisa dibatalkan.</p>${Papan.online ? '<label>Kata sandi<input type="password" name="sandi" autocomplete="current-password" required></label>' : ''}<p class="galat" role="alert" hidden></p><button>Hapus akun</button></form>`; $('akunIsi').querySelector('form').onsubmit = async e => { e.preventDefault(); const g = e.target.querySelector('.galat'); try { await Papan.hapus(e.target.elements.sandi?.value || ''); segarkanPemain(); tutupLayar(); } catch (x) { g.textContent = x.message; g.hidden = false; } }; };
+}
+function layarRanking() {
+  const p = bacaMenu(); let umum = false, giliran = 0;
+  buka(`<h2>Ranking</h2><div class="tab"><button aria-pressed="true">Lintasan ini</button><button aria-pressed="false">Umum</button></div><label>Tingkat<select id="rTingkat">${Object.entries(TINGKAT).map(([k, t]) => `<option value="${k}"${k === p.tingkat ? ' selected' : ''}>${t.nama}</option>`).join('')}</select></label><p class="kecil" id="rKet"></p><div id="rIsi" aria-live="polite"></div><button class="utama" id="rTutup">Kembali ke menu</button>`, 1);
+  const muat = async () => { const n = ++giliran, t = $('rTingkat').value, el = $('rIsi'); $('rKet').textContent = (umum ? 'Jumlah poin dari 5 lintasan terbaik tiap pemain. Menyamai waktu acuan bernilai 1000 poin.' : `Medan ${p.kode}${namaLatihan(latihanDari(p))}. Ganti medan atau latihan di menu untuk melihat ranking lain.`) + (Papan.online ? '' : ' Ranking ini hanya mencatat pemain di perangkat ini.'); el.innerHTML = '<p>Memuat ranking…</p>';
+    try { const d = await (umum ? Papan.umum(t) : Papan.lintasan({ tingkat: t, kode: p.kode, latihan: latihanDari(p) })); if (n === giliran && el.isConnected) el.innerHTML = tabel(d, umum); } catch (x) { if (n !== giliran || !el.isConnected) return; el.innerHTML = `<p class="galat">${aman(x.message)}</p><button>Coba lagi</button>`; el.querySelector('button').onclick = muat; } };
+  const tab = $('layar').querySelectorAll('.tab button'); tab.forEach((b, i) => b.onclick = () => { umum = !!i; tab.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); muat(); }); $('rTingkat').onchange = muat; $('rTutup').onclick = tutupLayar; muat();
+}
+$('bAkun').onclick = layarAkun; $('bRanking').onclick = layarRanking; segarkanPemain();
+function rankingHasil(el, h) { // h kosong kalau lomba tidak sah
+  const c = { tingkat: pil.tingkat, kode: D.kode, latihan: latihanDari(pil) };
+  const tampil = async catatan => { el.innerHTML = '<h3>Ranking lintasan ini</h3><p>Memuat ranking…</p>'; let isi; try { isi = tabel(await Papan.lintasan(c), false, 10); } catch (x) { isi = catatan ? '' : `<p class="galat">${aman(x.message)}</p>`; } if (el.isConnected) el.innerHTML = `<h3>Ranking lintasan ini</h3>${catatan ? `<p class="galat">${aman(catatan)}</p>` : ''}${isi}`; };
+  const kirim = async () => { el.innerHTML = '<h3>Ranking lintasan ini</h3><p>Mengirim hasil…</p>'; h.nama = Papan.nama; try { await Papan.kirim(h); } catch (x) { segarkanPemain(); if (x.kode === 'sesi') return minta(x.message); return tampil(x.kode === 'jaringan' ? 'Hasilmu belum terkirim karena ranking tidak bisa dihubungi. Hasil disimpan dan dikirim lagi saat game dibuka berikutnya.' : x.message); } tampil(); };
+  const minta = k => { const lama = h.nama; el.innerHTML = `<h3>Masukkan hasilmu ke ranking</h3>${k ? `<p>${aman(k)}</p>` : ''}<div></div>`; formAkun(el.lastChild, k ? () => Papan.nama === lama ? tampil() : kirim() : kirim); };
+  if (!h) return tampil(); if (Papan.nama) kirim(); else minta();
+}
+
 // ---------- hasil
 function selesai(status) {
   mode = 'hasil'; L.jejak.push([L.x, L.y, L.waktu]); bunyi(status === 'sah' ? 988 : 330, .5); $('hud').hidden = true; const l = D.lintasan, total = L.waktu + L.hukuman, sah = L.catat.filter(c => c.benar);
@@ -179,9 +220,10 @@ function selesai(status) {
   const judul = status === 'sah' ? 'Finis' : status === 'mp' ? 'Finis, tetapi titik tidak lengkap' : 'Lomba dihentikan', salah = L.catat.filter(c => !c.benar).map(c => c.kode);
   buka(`<h2>${judul}</h2><div class="hasil"><div><canvas id="petaHasil"></canvas><div class="putar"><button id="hPutar">Putar ulang</button><input type="range" id="hWaktu" min="0" max="1000" value="1000" aria-label="Waktu putar ulang"><span id="hJam" class="angka"></span></div><p class="kecil" style="margin-top:6px"><span class="warnai" style="background:#e0261c"></span>rutemu &nbsp; <span class="warnai" style="background:#1238b8"></span>rute acuan, tercepat menurut hitungan game</p></div>
   <div style="display:grid;gap:14px;align-content:start"><div class="angkaHasil"><div><span class="angka">${jam(total)}</span>waktumu${L.hukuman ? `, termasuk ${L.hukuman} dtk bantuan` : ''}</div><div><span class="angka">${jam(l.acuan)}</span>acuan</div>${status === 'sah' && lama ? `<div><span class="angka">${jam(Math.min(lama, total))}</span>${total < lama ? 'rekor baru' : 'rekormu'}</div>` : ''}</div>
-  ${status !== 'sah' ? `<p>${sah.length} dari ${l.titik.length} titik tercatat benar.${status === 'mp' ? ` Pada lomba sungguhan hasil ini tidak sah.` : ''}</p>` : ''}${salah.length ? `<p>Bendera salah yang tercatat: kode ${salah.join(', ')}.</p>` : ''}<p>${ulas}</p>
+  ${status !== 'sah' ? `<p>${sah.length} dari ${l.titik.length} titik tercatat benar.${status === 'mp' ? ` Pada lomba sungguhan hasil ini tidak sah.` : ''}</p>` : ''}${salah.length ? `<p>Bendera salah yang tercatat: kode ${salah.join(', ')}.</p>` : ''}<p>${ulas}</p><section id="hRanking" class="rankingHasil"></section>
   ${kaki.length ? `<table><thead><tr><th>Titik</th><th>Waktu</th><th>Acuan</th><th>Jarak</th><th>Berhenti</th></tr></thead><tbody>${kaki.map((k, i) => `<tr data-i="${i}"><td><button>${k.nama}</button></td><td>${jam(k.waktu)}</td><td>${jam(k.acuan)}</td><td>${km(k.jauh)}</td><td>${jam(k.diam)}</td></tr>`).join('')}</tbody></table><p class="kecil">Pilih satu baris untuk memperbesar kaki itu di peta.</p>` : ''}
   <div class="baris"><button class="utama" id="hUlang">Ulangi medan ini</button><button id="hBaru">Medan baru</button><button id="hMenu">Menu</button></div><p class="kecil">Medan ${aman(D.kode)}, tingkat ${D.T.nama}</p></div></div>`);
+  rankingHasil($('hRanking'), status === 'sah' ? { tingkat: pil.tingkat, kode: D.kode, latihan: latihanDari(pil), waktu: total, acuan: l.acuan, tempo: +pil.tempo } : null);
   let pilih = -1, main = false, t = L.waktu, tl = 0; const c = $('petaHasil'), g = c.getContext('2d'), J = L.jejak, penuh = pil.kontur ? Peta.gambar(D, { skala: sentuh ? 1.5 : 2 }) : gambarPeta;
   function lukis() {
     const w = c.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2); c.width = c.height = w * dpr; const k = pilih >= 0 ? kaki[pilih] : null; let q = k ? [l.urutan[pilih], l.urutan[pilih + 1]].map(o => [o.x, o.y]).concat(l.rute[pilih].p, J.slice(k.a, k.b)) : l.urutan.map(o => [o.x, o.y]).concat(J);
@@ -194,7 +236,7 @@ function selesai(status) {
   const langkah = n => { if (!main || !c.isConnected) return; t += (n - tl) / 1000 * Math.max(12, L.waktu / 25); tl = n; if (t >= L.waktu) { t = L.waktu; main = false; $('hPutar').textContent = 'Putar ulang'; } $('hWaktu').value = t / (L.waktu || 1) * 1000; lukis(); requestAnimationFrame(langkah); };
   $('hPutar').onclick = () => { main = !main; $('hPutar').textContent = main ? 'Berhenti' : 'Putar ulang'; if (main) { if (t >= L.waktu) t = pilih >= 0 ? J[Math.min(kaki[pilih].a, J.length - 1)][2] : 0; tl = performance.now(); requestAnimationFrame(langkah); } };
   $('hWaktu').oninput = e => { main = false; $('hPutar').textContent = 'Putar ulang'; t = e.target.value / 1000 * L.waktu; lukis(); };
-  $('layar').querySelectorAll('tbody tr').forEach(r => r.onclick = () => { pilih = pilih === +r.dataset.i ? -1 : +r.dataset.i; $('layar').querySelectorAll('tbody tr').forEach(q => q.classList.toggle('pilih', +q.dataset.i === pilih)); lukis(); });
+  $('layar').querySelectorAll('tr[data-i]').forEach(r => r.onclick = () => { pilih = pilih === +r.dataset.i ? -1 : +r.dataset.i; $('layar').querySelectorAll('tr[data-i]').forEach(q => q.classList.toggle('pilih', +q.dataset.i === pilih)); lukis(); });
   $('hUlang').onclick = () => mulaiLomba(pil); $('hBaru').onclick = () => { pil = { ...pil, kode: kodeBaru() }; $('kode').value = pil.kode; mulaiLomba(pil); }; $('hMenu').onclick = keMenu; lukis();
 }
 function keMenu() { mode = 'menu'; L = null; $('layar').hidden = $('hud').hidden = true; $('menu').hidden = false; }
