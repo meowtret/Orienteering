@@ -84,6 +84,38 @@ input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
 .sentuh #kompas{left:-40px;bottom:-22px;width:78px;height:78px}.sentuh .besar #kompas{left:6px;bottom:6px}
 .sentuh #petaBungkus:not(.besar) #alatPeta{display:none}
 .sentuh #pesan{top:auto;bottom:206px}
+/* HP: tegak lalu mendatar */
+@media(max-width:600px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+.sentuh{--k:max(12px,env(safe-area-inset-left));--n:max(12px,env(safe-area-inset-right));--a:max(10px,env(safe-area-inset-top));--b:max(14px,env(safe-area-inset-bottom));--p:min(126px,31vw,38vh)}
+.sentuh .papan{left:var(--k);top:var(--a);max-width:calc(100% - var(--k) - var(--n) - 74px)}
+.sentuh #waktu{font-size:20px;min-width:0;padding:7px 9px 9px}
+.sentuh #sasaran{padding:3px 9px 5px;gap:6px}.sentuh #sasaran .angka{font-size:19px}.sentuh #sasaran small{font-size:12px;line-height:1.15;max-width:none}.sentuh #sasaran svg{width:21px;height:21px}
+.sentuh #hud button{min-height:40px;padding:5px 11px;font-size:14px}.sentuh #hud button.utama{min-height:50px;padding:5px 18px;font-size:17px}
+.sentuh #kanan{right:var(--n);top:var(--a)}
+.sentuh #petaBungkus{right:var(--n);top:calc(var(--a) + 48px);width:var(--p);height:var(--p);border-width:3px}
+.sentuh #kompas{left:-26px;bottom:-14px;width:50px;height:50px}.sentuh #petaBungkus:not(.besar) #derajat{display:none}
+.sentuh .besar #kompas{left:6px;bottom:6px;width:70px;height:70px}
+.sentuh #pesan{font-size:13px;line-height:1.35;padding:6px 10px;margin:0;background:#12291fc4}
+.sentuh #tongkat{left:calc(var(--k) + 6px);bottom:var(--b);width:104px;height:104px}.sentuh #tongkat i{left:31px;top:31px;width:42px;height:42px}
+.sentuh #aksi{right:var(--n);bottom:var(--b);gap:8px}
+.sentuh #lembar{font-size:12px;max-height:calc(100% - 90px)}.sentuh #lembar td{padding:1px 4px;height:23px}.sentuh #lembar svg{width:17px;height:17px}
+}
+@media(max-width:600px) and (orientation:portrait){
+.sentuh #pesan{left:var(--k);right:auto;top:calc(var(--a) + 54px);bottom:auto;text-align:left;max-width:calc(100% - var(--k) - var(--n) - var(--p) - 40px)}
+.sentuh #tPosisi{position:absolute;right:0;top:calc(var(--p) + 56px);white-space:nowrap}
+.sentuh #petaBungkus.besar{width:calc(100% - var(--k) - var(--n));height:calc(100% - var(--a) - var(--b) - 230px)}
+.sentuh #hud:has(.besar) #tPosisi{position:fixed;z-index:1;top:auto;bottom:calc(var(--b) + 190px);right:calc(var(--n) + 8px)}
+.sentuh #hud:has(.besar) #pesan{top:auto;bottom:calc(var(--b) + 112px);max-width:calc(100% - var(--k) - var(--n) - 130px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+.sentuh #petaBungkus{top:var(--a)}
+.sentuh #kanan{right:calc(var(--n) + var(--p) + 12px)}
+.sentuh #hud #alatPeta{gap:4px}.sentuh #hud #alatPeta button{min-height:36px;min-width:42px}
+.sentuh #aksi{display:grid;grid-template-columns:auto auto;justify-items:end}.sentuh #tCatat{grid-column:2}
+.sentuh #pesan{top:auto;bottom:var(--b);left:calc(var(--k) + 126px);right:calc(var(--n) + 200px);margin-inline:auto;max-width:400px}
+.sentuh #petaBungkus.besar{top:calc(var(--a) + 48px);left:calc(var(--k) + 122px);right:calc(var(--n) + 122px);width:auto;height:calc(100% - var(--a) - var(--b) - 48px)}
+.sentuh #hud:has(.besar) #kanan{right:var(--n)}.sentuh #hud:has(.besar) #aksi{grid-template-columns:auto}.sentuh #hud:has(.besar) #tCatat{grid-column:1}.sentuh #hud:has(.besar) #pesan{display:none}
+}
 /* hasil */
 .hasil{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
 #petaHasil{width:min(100%,62vh);margin-inline:auto;aspect-ratio:1;background:#fff;border-radius:4px;display:block}

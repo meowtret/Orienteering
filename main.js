@@ -53,7 +53,7 @@ async function mulaiLomba(p, pulih) {
   const T = D.T, l = D.lintasan, a = Math.atan2(l.titik[0].x - l.start.x, l.titik[0].y - l.start.y);
   L = pulih || { x: l.start.x, y: l.start.y, arah: a, dongak: -.05, laju: 0, tenaga: 100, waktu: 0, hukuman: 0, catat: [], jejak: [[l.start.x, l.start.y, 0]], diam: [0], jauh: 0 };
   Object.assign(L, { tampil: 0, otomatis: false, langkah: 0, pesanSampai: 0 });
-  P.rot = T.putarOtomatis ? L.arah : 0; P.zKecil = sentuh ? .62 : .85; P.zBesar = Math.min(innerWidth, innerHeight) / 620; petaBesar(false); pusatkan();
+  P.rot = T.putarOtomatis ? L.arah : 0; P.zKecil = sentuh ? Math.min(innerWidth, innerHeight) < 500 ? .5 : .62 : .85; P.zBesar = Math.min(innerWidth, innerHeight) / 620; petaBesar(false); pusatkan();
   $('kompas').style.display = p.tanpaKompas ? 'none' : ''; $('tPosisi').hidden = T.bantuan === null || T.posisi; $('tPosisi').textContent = `Posisi saya (+${T.bantuan} dtk)`; $('pesan').hidden = true;
   hudSasaran(); mode = 'siap';
   $('mlJudul').textContent = `${T.nama}, medan ${D.kode}`; $('mlIsi').textContent = pulih ? 'Permainan dimuat ulang. Lombamu dilanjutkan dari posisi terakhir.' : `${l.titik.length} titik kontrol, ${km(l.lurus)} garis lurus. Rute acuan ${jam(l.acuan)}. Kamu berdiri di segitiga ungu pada peta.`;
@@ -91,7 +91,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => tombol.delete(e.code)); addEventListener('blur', () => tombol.clear());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'lari') jeda(); Suara.sekitar({ aktif: false }); } });
-{ const t = $('tongkat'), i = t.firstChild, atur = e => { const r = t.getBoundingClientRect(); let x = (e.clientX - r.left - 62) / 46, y = (e.clientY - r.top - 62) / 46; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } joy.x = x; joy.y = -y; i.style.transform = `translate(${x * 40}px,${y * 40}px)`; };
+{ const t = $('tongkat'), i = t.firstChild, atur = e => { const r = t.getBoundingClientRect(); const R = r.width / 2; let x = (e.clientX - r.left - R) / (R * .74), y = (e.clientY - r.top - R) / (R * .74); const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } joy.x = x; joy.y = -y; i.style.transform = `translate(${x * R * .64}px,${y * R * .64}px)`; };
   t.onpointerdown = e => { joy.id = e.pointerId; t.setPointerCapture(e.pointerId); setOtomatis(false); atur(e); }; t.onpointermove = e => { if (e.pointerId === joy.id) atur(e); }; t.onpointerup = t.onpointercancel = () => { joy.id = null; joy.x = joy.y = 0; i.style.transform = ''; }; }
 function setOtomatis(v) { if (!L) return; L.otomatis = v; $('tLari').textContent = v ? 'Berhenti' : 'Lari otomatis'; }
 $('tLari').onclick = () => setOtomatis(!L.otomatis); $('tCatat').onclick = () => catat(); $('tPeta').onclick = () => petaBesar(!P.besar); $('tJeda').onclick = () => jeda(); $('tPosisi').onclick = e => { e.currentTarget.blur(); tampilPosisi(); };
@@ -99,7 +99,7 @@ $('tLari').onclick = () => setOtomatis(!L.otomatis); $('tCatat').onclick = () =>
 // ---------- peta di tangan
 const kakiKe = () => D.T.jujur ? L.catat.filter(c => c.benar).length : Math.min(L.catat.length, D.lintasan.titik.length); // titik terakhir yang dianggap selesai
 function pusatkan() { const u = D.lintasan.urutan, i = kakiKe(), a = u[i], b = u[Math.min(i + 1, u.length - 1)]; P.cx = (a.x + b.x) / 2; P.cy = (a.y + b.y) / 2; P.geser = false; const d = Math.hypot(a.x - b.x, a.y - b.y), w = $('petaBungkus').clientWidth || 300; if (!D.T.posisi && !P.besar) P.zKecil = jepit(w / (d + 110), .35, 1.4); }
-function petaBesar(v) { P.besar = v; $('petaBungkus').classList.toggle('besar', v); $('alatPeta').hidden = !v; $('lembar').hidden = !v || innerWidth < 560; $('tPeta').textContent = v ? 'Tutup peta' : 'Peta'; if (v) { lepasMouse(); isiLembar(); } }
+function petaBesar(v) { P.besar = v; $('petaBungkus').classList.toggle('besar', v); $('alatPeta').hidden = !v; $('lembar').hidden = !v || innerWidth < 560 && D.T.jujur && !D.T.simbolSaja; $('tPeta').textContent = v ? 'Tutup peta' : 'Peta'; if (v) { lepasMouse(); isiLembar(); } }
 function luruskan() { if (pil.tanpaKompas) return pesan('Latihan tanpa kompas: putar peta sendiri dengan mencocokkan medan.'); P.rot = L.arah; }
 function isiLembar() { const l = D.lintasan, s = D.T.simbolSaja, k = kakiKe(); $('lembar').innerHTML = `<table><tr><td colspan="${s ? 4 : 5}"><b>${D.T.nama}</b> ${km(l.lurus)}</td></tr>` + l.titik.map((t, i) => { const [a, b] = Peta.simbol(t); return `<tr class="${i < k ? 'lalu' : i === k ? 'kini' : ''}"><td><b>${t.no}</b></td><td>${t.kode}</td><td>${a}</td><td>${b}</td>${s ? '' : `<td>${t.teks}</td>`}</tr>`; }).join('') + '</table>'; }
 $('alatPeta').onclick = e => { const a = e.target.dataset.a; if (!a) return; e.target.blur(); if (a === 'besar') zum(1.3); if (a === 'kecil') zum(1 / 1.3); if (a === 'kiri') P.rot += .26; if (a === 'kanan') P.rot -= .26; if (a === 'lurus') luruskan(); };
