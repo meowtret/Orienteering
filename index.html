@@ -67,7 +67,9 @@ input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
 .besar #kompas{left:8px;bottom:8px}
 #alatPeta{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px}#alatPeta button{min-width:44px;padding:4px 8px;background:var(--kertas);color:#17251d;border-color:#17251d66}
 #lembar{position:absolute;left:6px;top:6px;background:var(--kertas);color:#17251d;border:2px solid #17251d;max-height:calc(100% - 120px);overflow:auto;font-size:14px}
-#lembar table{border-collapse:collapse}#lembar td{border:1px solid #17251d;padding:2px 6px;height:28px;text-align:center}#lembar td:nth-child(5){text-align:left}#lembar svg{width:20px;height:20px;display:block}#lembar tr.kini{background:#f3d3ee}#lembar tr.lalu{opacity:.45}
+#lembar table{border-collapse:collapse}#lembar td{border:1px solid #17251d;padding:2px 6px;height:28px;text-align:center}#lembar .teks,#lembar td:nth-child(7):last-child{text-align:left}#lembar svg{width:20px;height:20px;display:block}#lembar tr.tebal td{border-bottom-width:3px}#lembar .keFinis{white-space:nowrap}#lembar svg.finis{width:auto;height:14px;display:inline-block;vertical-align:middle;margin-right:8px}
+.contoh{border-collapse:collapse;width:100%;max-width:560px;table-layout:fixed}.contoh td{border:1px solid #17251d;background:var(--kertas);color:#17251d;height:36px;text-align:center}.contoh svg{width:26px;height:26px;display:block;margin:auto}.contoh th{font-size:12.5px;font-weight:500;color:var(--redup);padding-top:4px;overflow-wrap:anywhere;vertical-align:top}
+#lembar tr.kini{background:#f3d3ee}#lembar tr.lalu{opacity:.45}
 #bantuTombol{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;color:#fff;text-shadow:0 1px 3px #000}
 #bantuTombol kbd{font:600 13px Barlow,Arial,sans-serif;background:#12291fdd;border-radius:4px;padding:1px 6px;text-shadow:none}
 .sentuhSaja{display:none}
@@ -98,6 +100,7 @@ input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
 .sentuh #pesan{font-size:14px;line-height:1.35;padding:2px 4px;margin:0}
 .sentuh #tongkat{left:calc(var(--k) + 6px);bottom:var(--b);width:104px;height:104px}.sentuh #tongkat i{left:31px;top:31px;width:42px;height:42px}
 .sentuh #aksi{right:var(--n);bottom:var(--b);gap:8px}
+.sentuh #lembar .berteks td:nth-child(4),.sentuh #lembar .berteks td:nth-child(5){display:none}
 .sentuh #lembar{font-size:12px;max-height:calc(100% - 90px)}.sentuh #lembar td{padding:1px 4px;height:23px}.sentuh #lembar svg{width:17px;height:17px}
 }
 @media(max-width:600px) and (orientation:portrait){

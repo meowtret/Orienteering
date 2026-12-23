@@ -5,7 +5,7 @@
 (function (G) {
 'use strict';
 const LAYANAN = { url: 'https://ucutslorzdeeonbqxhvj.supabase.co', kunci: 'sb_publishable_D2PFvcYItlP2mrrtsIl3lQ_E61mukPs' };
-const VERSI = 1; // naikkan kalau pembuat medan di dunia.js berubah, supaya waktu di medan lama tidak dibandingkan dengan medan baru
+const VERSI = 2; // naikkan kalau pembuat medan di dunia.js berubah, supaya waktu di medan lama tidak dibandingkan dengan medan baru
 const online = !!(LAYANAN.url && LAYANAN.kunci && !G.claude);
 const S = { baca(k, d) { try { return JSON.parse(localStorage.getItem('titik-kontrol-' + k)) ?? d; } catch { return d; } }, tulis(k, v) { try { localStorage.setItem('titik-kontrol-' + k, JSON.stringify(v)); } catch { } } };
 const PESAN = { nama: 'Username harus 3 sampai 16 karakter: huruf, angka, garis bawah, atau tanda hubung.', sandi: 'Kata sandi minimal 6 karakter.', dipakai: 'Username itu sudah dipakai. Pilih yang lain, atau masuk kalau itu milikmu.', salah: 'Username atau kata sandi salah.', terkunci: 'Terlalu banyak percobaan salah. Coba lagi 10 menit lagi.', penuh: 'Pendaftaran sedang ramai. Coba lagi satu jam lagi.', sesi: 'Kamu sudah keluar dari akun ini. Masuk lagi untuk mengirim hasil.', hasil: 'Hasil ini tidak dapat diterima ranking.', terlaluSering: 'Terlalu banyak hasil dalam satu jam. Hasil ini tidak masuk ranking.', jaringan: 'Ranking tidak bisa dihubungi. Periksa koneksi internetmu, lalu coba lagi.' };

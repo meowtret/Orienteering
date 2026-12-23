@@ -14,9 +14,9 @@ const TINGKAT = {
 };
 // kelas permukaan
 const K = { HUTAN: 0, BUKA: 1, SEMIBUKA: 2, HIJAU1: 3, HIJAU2: 4, HIJAU3: 5, RAWA: 6, AIR: 7, JALUR: 8, SUNGAI: 9 };
-const LAJU = [.8, .93, .82, .55, .33, .14, .42, 0, 1, .5];
+const LAJU = [.85, .95, .85, .7, .4, .15, .42, 0, 1, .5]; // sesuai rentang ISOM: hutan 80-100%, hijau 60-80%, 20-60%, di bawah 20%
 const NAMA_FITUR = {
-  batu: 'Batu besar', tebing: 'Tebing', gundukan: 'Gundukan', cekungan: 'Cekungan', kolam: 'Kolam',
+  batu: 'Batu besar', tebing: 'Tebing', gundukan: 'Gundukan', cekungan: 'Cekungan kecil', kolam: 'Kolam',
   simpangJalur: 'Persimpangan jalan', simpangSungai: 'Pertemuan sungai', pondok: 'Pondok', pohon: 'Pohon besar'
 };
 const ARAH = ['utara', 'timur laut', 'timur', 'tenggara', 'selatan', 'barat daya', 'barat', 'barat laut'];
@@ -231,11 +231,11 @@ function buat(kode, idTingkat) {
   // 11. lintasan
   const calon = F.filter(f => f.x > 50 && f.y > 50 && f.x < S - 50 && f.y < S - 50).map(f => {
     let dx = 0, dy = 0, sisi = null, tambahan = '';
-    const pilihSisi = R => { const k = Math.floor(r() * 8); sisi = k; dx = Math.sin(k * Math.PI / 4) * R; dy = Math.cos(k * Math.PI / 4) * R; tambahan = ', sisi ' + ARAH[k]; };
+    const pilihSisi = R => { const k = Math.floor(r() * 8); sisi = k; dx = Math.sin(k * Math.PI / 4) * R; dy = Math.cos(k * Math.PI / 4) * R; tambahan = (f.jenis === 'kolam' ? ', tepi ' : ', sisi ') + ARAH[k]; };
     if (f.jenis === 'batu') pilihSisi(f.r + 1); else if (f.jenis === 'pondok') pilihSisi(4.2); else if (f.jenis === 'pohon') pilihSisi(2);
     else if (f.jenis === 'kolam') { pilihSisi(1); const p = D.kolam.find(p => p.x === f.x && p.y === f.y), t = Math.atan2(dy, dx), R = tepiKolam(p, t) + 1.6; dx = Math.cos(t) * R; dy = Math.sin(t) * R; }
     else if (f.jenis === 'tebing') { dx = -f.nx * 3; dy = -f.ny * 3; tambahan = ', kaki tebing'; }
-    else if (f.jenis === 'gundukan') tambahan = ', puncak'; else if (f.jenis === 'cekungan') tambahan = ', dasar';
+    else if (f.jenis === 'gundukan') tambahan = '';
     else if (f.jenis === 'simpangSungai' || f.jenis === 'simpangJalur') { dx = 1.6; dy = 1.2; }
     const x = f.x + dx, y = f.y + dy;
     return { x, y, px: f.jenis === 'tebing' ? f.x - f.nx * 13 : x, py: f.jenis === 'tebing' ? f.y - f.ny * 13 : y, fx: f.x, fy: f.y, jenis: f.jenis, sisi, teks: NAMA_FITUR[f.jenis] + tambahan, dj: gj.dekat(x, y, 100).d };
