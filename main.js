@@ -83,6 +83,7 @@ function pasangKanvas(c) {
   c.onpointerup = c.onpointercancel = () => { id = null; };
 }
 addEventListener('keydown', e => {
+  if (mode === 'menu' && e.code === 'Escape' && $('aTutup')) return tutupLayar();
   if (mode === 'jeda' && (e.code === 'KeyP' || e.code === 'Escape')) return lanjut();
   if (mode !== 'lari' || e.ctrlKey || e.metaKey) return;
   if (/^(Arrow|Space|Tab)/.test(e.code)) e.preventDefault(); if (e.repeat) return; tombol.add(e.code);
@@ -171,7 +172,7 @@ function layarBelajar(dariJeda) {
 // ---------- pemain dan ranking
 const LATIHAN = { malam: 'malam', kabut: 'kabut', tanpaKompas: 'tanpa kompas', kontur: 'peta kontur' }, latihanDari = p => Object.keys(LATIHAN).filter(k => p[k]).join(','), namaLatihan = s => s ? ', ' + s.split(',').map(k => LATIHAN[k]).join(', ') : '';
 const desimal = t => String(+t).replace('.', ',') + '×';
-function segarkanPemain() { $('pemainNama').textContent = Papan.nama || 'Belum ada username'; $('bAkun').textContent = Papan.nama ? 'Akun' : 'Buat username'; }
+function segarkanPemain() { $('bAkun').textContent = Papan.nama || 'Buat akun atau masuk'; $('bAkun').title = Papan.nama ? 'Akunmu' : ''; }
 function tabel(d, umum, maks = 50) {
   if (!d.baris.length) return `<p>${umum ? 'Belum ada hasil di tingkat ini.' : 'Belum ada hasil di lintasan ini.'} Jadilah yang pertama.</p>`;
   const b = d.baris.filter((x, i) => i < maks || x.saya);
@@ -179,16 +180,17 @@ function tabel(d, umum, maks = 50) {
 }
 function formAkun(el, beres) { // dipakai di menu dan di layar hasil
   let baru = true; const lukis = () => {
-    el.innerHTML = `<form class="akun">${Papan.online ? `<div class="tab"><button type="button" aria-pressed="${baru}">Buat username</button><button type="button" aria-pressed="${!baru}">Sudah punya</button></div>` : ''}<label>Username<input type="text" class="biasa" name="username" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>${Papan.online ? `<label>Kata sandi<input type="password" name="sandi" maxlength="72" autocomplete="${baru ? 'new-password' : 'current-password'}" required></label>` : ''}<p class="kecil">${!Papan.online ? 'Username dan ranking di sini hanya tersimpan di perangkat ini.' : baru ? 'Username terlihat oleh semua pemain. Minimal 6 karakter untuk kata sandi, dan jangan pakai kata sandi akunmu yang lain.' : 'Lupa kata sandi? Hubungi pengelola game.'}</p><p class="galat" role="alert" hidden></p><button class="utama">${!Papan.online ? 'Pakai username ini' : baru ? 'Buat username' : 'Masuk'}</button></form>`;
+    el.innerHTML = `<form class="akun">${Papan.online ? `<div class="tab"><button type="button" aria-pressed="${baru}">Buat akun</button><button type="button" aria-pressed="${!baru}">Masuk</button></div>` : ''}<label>Username<input type="text" class="biasa" name="username" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>${Papan.online ? `<label>Kata sandi<input type="password" name="sandi" maxlength="72" autocomplete="${baru ? 'new-password' : 'current-password'}" required></label>` : ''}<p class="kecil">${!Papan.online ? 'Username dan ranking di sini hanya tersimpan di perangkat ini.' : baru ? 'Username terlihat oleh semua pemain. Minimal 6 karakter untuk kata sandi, dan jangan pakai kata sandi akunmu yang lain.' : 'Lupa kata sandi? Hubungi pengelola game.'}</p><p class="galat" role="alert" hidden></p><button class="utama">${!Papan.online ? 'Pakai username ini' : baru ? 'Buat akun' : 'Masuk'}</button></form>`;
     el.querySelectorAll('.tab button').forEach((b, i) => b.onclick = () => { baru = !i; lukis(); el.querySelector('input').focus(); });
     el.querySelector('form').onsubmit = async e => { e.preventDefault(); e.stopPropagation(); const f = e.target, g = f.querySelector('.galat'), b = f.querySelector('.utama'); if (b.disabled) return; b.disabled = true; g.hidden = true;
       try { await Papan[baru ? 'daftar' : 'masuk'](f.elements.username.value.trim(), f.elements.sandi?.value || ''); segarkanPemain(); beres(); } catch (x) { g.textContent = x.message; g.hidden = false; b.disabled = false; } };
   }; lukis();
 }
-const tutupLayar = () => { $('layar').hidden = true; $('layar').innerHTML = ''; };
+const tutupLayar = () => { $('layar').hidden = true; $('layar').innerHTML = ''; if (mode === 'menu') $('menu').hidden = false; };
 function layarAkun() {
-  buka('<h2></h2><div id="akunIsi"></div><button id="aTutup">Kembali ke menu</button>', 1); const h = $('layar').querySelector('h2'); $('aTutup').onclick = tutupLayar;
-  if (!Papan.nama) { h.textContent = 'Username'; formAkun($('akunIsi'), tutupLayar); $('akunIsi').querySelector('input').focus({ preventScroll: true }); return; }
+  $('menu').hidden = true; // popup berdiri sendiri, menu baru tampil setelah ditutup
+  buka(`<h2></h2>${Papan.nama ? '' : '<p>Dengan akun, hasil lombamu masuk ranking.</p>'}<div id="akunIsi"></div><button id="aTutup">${Papan.nama ? 'Kembali ke menu' : 'Main tanpa akun'}</button>`, 1); const h = $('layar').querySelector('h2'); $('aTutup').onclick = tutupLayar;
+  if (!Papan.nama) { h.textContent = 'Akun pemain'; formAkun($('akunIsi'), tutupLayar); if (sentuh) document.activeElement?.blur(); else $('akunIsi').querySelector('input').focus({ preventScroll: true }); return; }
   h.textContent = Papan.nama; $('akunIsi').innerHTML = `<div class="akun"><button id="aKeluar">${Papan.online ? 'Keluar dari akun' : 'Ganti username'}</button><button id="aHapus">Hapus akun dan semua hasilnya</button></div>`;
   $('aKeluar').onclick = async () => { await Papan.keluar(); segarkanPemain(); layarAkun(); };
   $('aHapus').onclick = () => { $('akunIsi').innerHTML = `<form class="akun"><p>Username dan semua hasilmu di ranking akan dihapus. Ini tidak bisa dibatalkan.</p>${Papan.online ? '<label>Kata sandi<input type="password" name="sandi" autocomplete="current-password" required></label>' : ''}<p class="galat" role="alert" hidden></p><button>Hapus akun</button></form>`; $('akunIsi').querySelector('form').onsubmit = async e => { e.preventDefault(); const g = e.target.querySelector('.galat'); try { await Papan.hapus(e.target.elements.sandi?.value || ''); segarkanPemain(); tutupLayar(); } catch (x) { g.textContent = x.message; g.hidden = false; } }; };
@@ -200,7 +202,7 @@ function layarRanking() {
     try { const d = await (umum ? Papan.umum(t) : Papan.lintasan({ tingkat: t, kode: p.kode, latihan: latihanDari(p) })); if (n === giliran && el.isConnected) el.innerHTML = tabel(d, umum); } catch (x) { if (n !== giliran || !el.isConnected) return; el.innerHTML = `<p class="galat">${aman(x.message)}</p><button>Coba lagi</button>`; el.querySelector('button').onclick = muat; } };
   const tab = $('layar').querySelectorAll('.tab button'); tab.forEach((b, i) => b.onclick = () => { umum = !!i; tab.forEach((q, j) => q.setAttribute('aria-pressed', i === j)); muat(); }); $('rTingkat').onchange = muat; $('rTutup').onclick = tutupLayar; muat();
 }
-$('bAkun').onclick = layarAkun; $('bRanking').onclick = layarRanking; segarkanPemain();
+document.body.classList.toggle('diClaude', !!window.claude); $('bAkun').onclick = layarAkun; $('bRanking').onclick = layarRanking; segarkanPemain();
 function rankingHasil(el, h) { // h kosong kalau lomba tidak sah
   const c = { tingkat: pil.tingkat, kode: D.kode, latihan: latihanDari(pil) };
   const tampil = async catatan => { el.innerHTML = '<h3>Ranking lintasan ini</h3><p>Memuat ranking…</p>'; let isi; try { isi = tabel(await Papan.lintasan(c), false, 10); } catch (x) { isi = catatan ? '' : `<p class="galat">${aman(x.message)}</p>`; } if (el.isConnected) el.innerHTML = `<h3>Ranking lintasan ini</h3>${catatan ? `<p class="galat">${aman(catatan)}</p>` : ''}${isi}`; };
@@ -277,7 +279,7 @@ async function boot(d) {
   const s = simpanan.baca('pilihan', {}), awal = { tingkat: 'pemula', tempo: '1.5', kualitas: 'otomatis', malam: false, kabut: false, tanpaKompas: false, kontur: false, ...s, ...(s.v === 2 ? {} : { kualitas: 'otomatis' }), kode: kodeHari };
   aturVolume(simpanan.baca('volume', 70)); isiMenu(d?.pil || awal); requestAnimationFrame(bingkai);
   if (d?.lari) return mulaiLomba(d.pil, d.lari);
-  mode = 'muat'; await document.fonts?.ready; await siapkan({ ...bacaMenu() }); mode = 'menu';
+  mode = 'muat'; await document.fonts?.ready; await siapkan({ ...bacaMenu() }); mode = 'menu'; if (!Papan.nama) layarAkun();
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ pil: mode === 'menu' ? bacaMenu() : pil, lari: L && ['lari', 'jeda', 'siap'].includes(mode) ? L : null }));
 window.__uji = { get L() { return L; }, get D() { return D; }, get P() { return P; }, get V() { return V; }, get mode() { return mode; }, get pil() { return pil; }, tombol, maju, catat };

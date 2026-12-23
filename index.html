@@ -44,7 +44,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 .volume{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;font-weight:600;min-height:44px}.volume input{accent-color:var(--jingga);width:100%;height:32px}
 input[type=text],input[type=password],select{display:block;width:100%;min-height:44px;font-size:16px;background:var(--dasar2);border:1px solid var(--garis);border-radius:6px;padding:8px 12px;margin-top:4px}
 input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
-.pemain{display:flex;gap:10px;align-items:center}.pemain b{flex:1;overflow:hidden;text-overflow:ellipsis}.pemain button{flex:none}
+#bAkun{position:absolute;right:14px;top:14px;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}.diClaude #bAkun{top:70px}.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .akun{display:grid;gap:14px}.akun label,.lembaran>label{font-weight:600}.galat{color:#ffb49a}
 .tab{display:grid;grid-template-columns:1fr 1fr}.tab button{border-radius:0;padding:8px}.tab button:first-child{border-radius:6px 0 0 6px}.tab button:last-child{border-radius:0 6px 6px 0;border-left:0}.tab [aria-pressed=true]{background:var(--kertas);color:#17251d}
 .ranking{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.ranking th,.ranking td{text-align:right;padding:8px 5px;border-bottom:1px solid var(--garis)}.ranking th{font-size:14px;color:var(--redup);font-weight:500}.ranking :is(th,td):nth-child(2){text-align:left;overflow-wrap:anywhere}.ranking :is(th,td):first-child{text-align:left;width:40px}.ranking .saya{background:var(--dasar2);font-weight:600}.ranking .lompat td{border-top:3px double var(--redup)}
@@ -101,9 +101,8 @@ input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
 </style></head><body>
 <div id="panggung"></div>
 
-<main id="menu"><form id="atur">
+<main id="menu"><button type="button" id="bAkun"></button><form id="atur">
   <div><h1>Titik Kontrol</h1><p style="margin-top:8px">Baca peta, pilih rute, temukan bendera secara berurutan.</p></div>
-  <div class="pemain"><b id="pemainNama"></b><button type="button" id="bAkun"></button><button type="button" id="bRanking">Ranking</button></div>
   <fieldset class="tingkat" id="tingkat"><legend>Tingkat kesulitan</legend></fieldset>
   <fieldset><legend>Latihan khusus</legend><div class="latih">
     <label><input type="checkbox" id="oMalam">Malam, senter kepala</label><label><input type="checkbox" id="oKabut">Kabut tebal</label>
@@ -113,7 +112,7 @@ input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
   <div class="baris"><label for="tempo">Tempo permainan<select id="tempo"><option value="1">1× (waktu nyata)</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
   <label for="kualitas">Grafis<select id="kualitas"><option value="otomatis">Otomatis</option><option value="tinggi">Tinggi</option><option value="sedang">Sedang</option><option value="ringan">Ringan</option></select></label></div>
   <label class="volume">Volume suara<input type="range" id="volume" min="0" max="100" step="5" value="70"></label>
-  <button type="button" id="belajar">Cara membaca peta</button>
+  <div class="dua"><button type="button" id="bRanking">Ranking</button><button type="button" id="belajar">Cara membaca peta</button></div>
   <p class="kecil">Model pohon dan batu diolah dari EZ-Tree (MIT, Daniel Greenheck). Kulit pohon dari Poly Haven (CC0).</p>
   <button class="utama" id="mulai">Mulai lomba</button>
 </form></main>
