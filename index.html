@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Titik Kontrol</title>
+<meta name="description" content="Game simulator orienteering 3D di browser. Baca peta dan kompas, pilih rute, lalu temukan bendera secara berurutan.">
+<link rel="canonical" href="https://orienteering.meowtret.id/">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#12291f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Titik Kontrol">
+<meta property="og:description" content="Game simulator orienteering 3D di browser. Baca peta dan kompas, pilih rute, lalu temukan bendera secara berurutan.">
+<meta property="og:url" content="https://orienteering.meowtret.id/">
+<meta property="og:image" content="https://orienteering.meowtret.id/pratinjau.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--dasar:#12291f;--dasar2:#1b3a2c;--garis:#3c5c4b;--tinta:#f6f4ea;--redup:#bccbbd;--jingga:#f0641e;--kertas:#fffdf5;--ungu:#b0259c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--dasar);color:var(--tinta);font:16px/1.5 Barlow,Arial,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+h1,h2,h3,.angka{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,52px)}h2{font-size:32px}h3{font-size:21px}p{margin:0}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--garis);background:var(--dasar2);border-radius:6px;padding:8px 16px;font-weight:600}
+button:hover{border-color:var(--redup)}
+button.utama{background:var(--jingga);border-color:var(--jingga);color:#1c0c03;font-size:19px;min-height:54px}
+#mulai{position:sticky;bottom:14px;box-shadow:0 0 0 14px var(--dasar)}
+button.utama:hover{background:#ff7d3b}
+:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
+#panggung,#panggung canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* menu */
+#menu{position:fixed;inset:0;overflow:auto}
+#menu form{width:min(480px,100%);min-height:100%;background:var(--dasar);padding:clamp(20px,4vh,40px) max(24px,env(safe-area-inset-right)) 28px max(24px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:18px}
+fieldset{border:0;padding:0;margin:0}legend{padding:0 0 8px;font-weight:600}
+.tingkat label{display:grid;grid-template-columns:24px 1fr;gap:2px 10px;padding:10px 12px;border:1px solid var(--garis);border-bottom-width:0;cursor:pointer}
+.tingkat label:first-of-type{border-radius:6px 6px 0 0}.tingkat label:last-of-type{border-radius:0 0 6px 6px;border-bottom-width:1px}
+.tingkat label:has(:checked){background:var(--kertas);color:#17251d}
+.tingkat span{grid-column:2;font-size:14.5px;line-height:1.35;color:var(--redup)}.tingkat label:has(:checked) span{color:#46564c}
+.tingkat b{font:700 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--jingga);margin:2px 0 0}
+.latih{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.latih label{display:flex;gap:9px;min-height:40px;align-items:center;cursor:pointer}.latih input{margin:0;flex:none}
+.baris{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.baris>label{flex:1 1 120px;font-weight:600}
+input[type=text],select{display:block;width:100%;min-height:44px;font-size:16px;background:var(--dasar2);border:1px solid var(--garis);border-radius:6px;padding:8px 12px;margin-top:4px}
+input[type=text]{text-transform:uppercase}
+.kecil{font-size:14.5px;color:var(--redup)}
+/* saat lomba */
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+.papan{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;background:var(--kertas);color:#17251d;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px #0005}
+#waktu{font-size:30px;padding:7px 14px;font-variant-numeric:tabular-nums;min-width:92px}
+#sasaran{display:flex;align-items:center;gap:8px;padding:4px 12px;border-left:1px solid #17251d44;line-height:1.2}
+#sasaran .angka{font-size:26px;color:var(--ungu)}#sasaran svg{width:26px;height:26px;flex:none}#sasaran small{font-size:14px}
+#tenaga{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#17251d22}#tenaga i{display:block;height:100%;background:#2f8f4e}
+#kanan{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:8px}
+#pesan{position:absolute;left:14px;right:14px;margin-inline:auto;top:84px;width:fit-content;max-width:min(560px,calc(100% - 28px));background:#12291fe8;padding:10px 16px;border-radius:6px;text-align:center;font-weight:500}
+#petaBungkus{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:min(330px,40vw);height:min(330px,46vh);background:#fff;border:5px solid var(--kertas);border-radius:4px;box-shadow:0 4px 20px #0007;pointer-events:auto;touch-action:none}
+#petaBungkus canvas{width:100%;height:100%;display:block;cursor:grab}
+#petaBungkus.besar{width:min(900px,calc(100vw - 28px));height:calc(100% - 100px)}
+#kompas{position:absolute;left:-44px;bottom:-4px;width:92px;height:92px;pointer-events:none;filter:drop-shadow(0 2px 5px #0007)}
+.besar #kompas{left:8px;bottom:8px}
+#alatPeta{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px}#alatPeta button{min-width:44px;padding:4px 8px;background:var(--kertas);color:#17251d;border-color:#17251d66}
+#lembar{position:absolute;left:6px;top:6px;background:var(--kertas);color:#17251d;border:2px solid #17251d;max-height:calc(100% - 120px);overflow:auto;font-size:14px}
+#lembar table{border-collapse:collapse}#lembar td{border:1px solid #17251d;padding:2px 6px;height:28px;text-align:center}#lembar td:nth-child(5){text-align:left}#lembar svg{width:20px;height:20px;display:block}#lembar tr.kini{background:#f3d3ee}#lembar tr.lalu{opacity:.45}
+#bantuTombol{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;color:#fff;text-shadow:0 1px 3px #000}
+#bantuTombol kbd{font:600 13px Barlow,Arial,sans-serif;background:#12291fdd;border-radius:4px;padding:1px 6px;text-shadow:none}
+.sentuhSaja{display:none}
+#petaBungkus.besar~#bantuTombol{display:none}
+#mulaiLayar,#layar,#muat{position:fixed;inset:0;display:grid;place-items:center;background:#0b1a13b8;padding:16px;overflow:auto}
+#muat{background:var(--dasar);font-size:20px}
+.lembaran{background:var(--dasar);border-radius:8px;padding:clamp(18px,3vw,32px);width:min(1080px,100%);display:grid;gap:16px;max-height:100%;overflow:auto}
+.sempit{width:min(440px,100%)}
+#tongkat{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:#12291f77;border:2px solid #fff8;pointer-events:auto;touch-action:none}#tongkat i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--kertas)}
+#aksi{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));gap:10px;flex-direction:column;align-items:end}
+.sentuh .sentuhSaja{display:flex}.sentuh #tongkat{display:block}.sentuh #bantuTombol{display:none}
+.sentuh #petaBungkus{top:calc(max(14px,env(safe-area-inset-top)) + 60px);bottom:auto;width:min(190px,42vw);height:min(190px,42vh)}
+.sentuh #petaBungkus.besar{width:calc(100vw - 28px);height:min(56vh,calc(100% - 240px))}
+.sentuh #kompas{left:-40px;bottom:-22px;width:78px;height:78px}.sentuh .besar #kompas{left:6px;bottom:6px}
+.sentuh #petaBungkus:not(.besar) #alatPeta{display:none}
+.sentuh #pesan{top:auto;bottom:206px}
+/* hasil */
+.hasil{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+#petaHasil{width:min(100%,62vh);margin-inline:auto;aspect-ratio:1;background:#fff;border-radius:4px;display:block}
+.putar{display:flex;gap:10px;align-items:center;margin-top:8px}.putar input{flex:1;accent-color:var(--jingga)}
+.angkaHasil{display:flex;gap:26px;flex-wrap:wrap}.angkaHasil .angka{font-size:40px;display:block}
+.hasil table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.hasil th,.hasil td{text-align:right;padding:7px 5px;border-bottom:1px solid var(--garis)}.hasil th{font-size:14px;color:var(--redup);font-weight:500}.hasil th:first-child,.hasil td:first-child{text-align:left}
+.hasil tbody tr{cursor:pointer}.hasil tbody tr:hover,.hasil tr.pilih{background:var(--dasar2)}.hasil td button{min-height:32px;padding:0 8px;min-width:44px}
+.warnai{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px}
+/* belajar */
+.legenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 20px}.legenda div{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;line-height:1.25}
+.legenda svg{width:46px;height:34px;background:#fff;color:#16140f;border-radius:3px;display:block}
+.lembaran ol{margin:0;padding-left:22px;max-width:68ch}.lembaran li{margin:4px 0}
+@media(min-width:760px){#menu .kosong{display:none}}
+@media(max-width:759px){#menu form{width:100%;min-height:0;border-radius:14px 14px 0 0;margin-top:26vh;padding-top:22px}.hasil{grid-template-columns:minmax(0,1fr)}.hasil table{font-size:14px}#sasaran small{max-width:112px;font-size:13px}#waktu{font-size:25px;min-width:78px;padding:9px 10px}}
+</style></head><body>
+<div id="panggung"></div>
+
+<main id="menu"><form id="atur">
+  <div><h1>Titik Kontrol</h1><p style="margin-top:8px">Baca peta, pilih rute, temukan bendera secara berurutan.</p></div>
+  <fieldset class="tingkat" id="tingkat"><legend>Tingkat kesulitan</legend></fieldset>
+  <fieldset><legend>Latihan khusus</legend><div class="latih">
+    <label><input type="checkbox" id="oMalam">Malam, senter kepala</label><label><input type="checkbox" id="oKabut">Kabut tebal</label>
+    <label><input type="checkbox" id="oTanpaKompas">Tanpa kompas</label><label><input type="checkbox" id="oKontur">Peta kontur saja</label></div></fieldset>
+  <div class="baris"><label for="kode">Kode medan<input type="text" id="kode" maxlength="24" autocomplete="off" spellcheck="false"></label><button type="button" id="kodeAcak">Medan acak</button></div>
+  <p class="kecil" style="margin-top:-10px">Kode dan tingkat yang sama selalu menghasilkan medan dan lintasan yang sama, jadi bisa dipakai adu waktu.</p>
+  <div class="baris"><label for="tempo">Tempo permainan<select id="tempo"><option value="1">1× (waktu nyata)</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+  <label for="kualitas">Grafis<select id="kualitas"><option value="otomatis">Otomatis</option><option value="tinggi">Tinggi</option><option value="sedang">Sedang</option><option value="ringan">Ringan</option></select></label></div>
+  <button type="button" id="belajar">Cara membaca peta</button>
+  <p class="kecil">Model pohon dan batu diolah dari EZ-Tree (MIT, Daniel Greenheck). Kulit pohon dari Poly Haven (CC0).</p>
+  <button class="utama" id="mulai">Mulai lomba</button>
+</form></main>
+
+<section id="hud" hidden>
+  <div class="papan"><div id="waktu" class="angka">0:00</div><div id="sasaran"></div><div id="tenaga" title="Tenaga"><i></i></div></div>
+  <div id="kanan"><button id="tPosisi" title="Tampilkan posisi (H)">Posisi saya</button><button id="tJeda" title="Jeda (P)">Jeda</button></div>
+  <div id="pesan" role="status" hidden></div>
+  <div id="petaBungkus"><canvas id="peta" aria-label="Peta lomba"></canvas><div id="lembar" hidden></div>
+    <div id="alatPeta" hidden><button data-a="besar" title="Perbesar">+</button><button data-a="kecil" title="Perkecil">−</button><button data-a="kiri" title="Putar peta ke kiri (Q)">↺</button><button data-a="kanan" title="Putar peta ke kanan (E)">↻</button><button data-a="lurus" title="Luruskan peta dengan kompas (N)">N</button></div>
+    <svg id="kompas" viewBox="-50 -50 100 100" role="img" aria-label="Kompas"><circle r="47" fill="#f4f8f5e6" stroke="#17251d" stroke-width="2"/><g id="cincin"></g><g id="jarum"><path d="M0-36 7 0H-7Z" fill="#d8261c"/><path d="M0 36 7 0H-7Z" fill="#fff" stroke="#17251d"/></g><circle r="3" fill="#17251d"/><path d="M0-49v13" stroke="#17251d" stroke-width="3"/><text id="derajat" y="26" text-anchor="middle" font-family="Barlow,Arial" font-weight="600" font-size="13" fill="#17251d" stroke="#f4f8f5" stroke-width="3" paint-order="stroke"></text></svg></div>
+  <div id="bantuTombol"><kbd>W A S D</kbd> gerak <kbd>Shift</kbd> jalan pelan <kbd>R</kbd> lari otomatis<br><kbd>M</kbd> buka peta <kbd>Q E</kbd> putar peta <kbd>N</kbd> luruskan peta <kbd>Spasi</kbd> catat titik</div>
+  <div id="tongkat" class="sentuhSaja"><i></i></div>
+  <div id="aksi" class="sentuhSaja"><button id="tPeta">Peta</button><button id="tLari">Lari otomatis</button><button id="tCatat" class="utama">Catat</button></div>
+</section>
+
+<div id="mulaiLayar" hidden><div class="lembaran sempit" style="text-align:center"><h2 id="mlJudul"></h2><p id="mlIsi"></p><button class="utama" id="mlTombol">Ambil peta, mulai waktu</button></div></div>
+<div id="layar" role="dialog" aria-modal="true" hidden></div>
+<div id="muat">Menyiapkan medan…</div>
+<script src="three.min.js"></script><script src="dunia.js"></script><script src="peta.js"></script><script src="adegan.js"></script><script src="main.js"></script>
+</body></html>
