@@ -77,10 +77,10 @@ const kunciMouse = () => { if (sentuh || P.besar) return; try { const q = $('pan
 const lepasMouse = () => { if (document.pointerLockElement) document.exitPointerLock(); };
 const toleh = (dx, dy, k) => { if (!L) return; L.arah = (L.arah + dx * k + TAU) % TAU; L.dongak = jepit(L.dongak - dy * k, -1.2, 1.1); };
 function pasangKanvas(c) {
-  let id = null, lx = 0, ly = 0, ketuk = 0, geser = 0;
-  c.onpointerdown = e => { if (e.pointerType === 'touch' && !sentuh) setSentuh(true); if (mode !== 'lari') return; id = e.pointerId; lx = e.clientX; ly = e.clientY; ketuk = e.timeStamp; geser = 0; if (P.besar && e.pointerType !== 'touch') petaBesar(false); try { c.setPointerCapture(id); } catch { } if (e.pointerType !== 'touch') kunciMouse(); };
+  let id = null, lx = 0, ly = 0, geser = 0;
+  c.onpointerdown = e => { if (e.pointerType === 'touch' && !sentuh) setSentuh(true); if (mode !== 'lari') return; id = e.pointerId; lx = e.clientX; ly = e.clientY; geser = 0; if (P.besar && e.pointerType !== 'touch') petaBesar(false); try { c.setPointerCapture(id); } catch { } if (e.pointerType !== 'touch') kunciMouse(); };
   c.onpointermove = e => { if (mode !== 'lari') return; if (document.pointerLockElement === c) return toleh(jepit(e.movementX, -200, 200), jepit(e.movementY, -200, 200), .0021); if (e.pointerId !== id) return; geser += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly); toleh(e.clientX - lx, e.clientY - ly, e.pointerType === 'touch' ? .006 : .004); lx = e.clientX; ly = e.clientY; };
-  c.onpointerup = c.onpointercancel = e => { if (e.pointerId !== id) return; id = null; if (e.type === 'pointerup' && mode === 'lari' && P.besar && geser < 12 && e.timeStamp - ketuk < 400) petaBesar(false); }; // ketuk di luar peta menutupnya, geser tetap menoleh
+  c.onpointerup = c.onpointercancel = e => { if (e.pointerId !== id) return; id = null; if (e.type === 'pointerup' && mode === 'lari' && P.besar && geser < 12) petaBesar(false); }; // ketuk di luar peta menutupnya, geser tetap menoleh
 }
 addEventListener('keydown', e => {
   if (mode === 'menu' && e.code === 'Escape' && $('aTutup')) return tutupLayar();
@@ -93,6 +93,8 @@ addEventListener('keyup', e => tombol.delete(e.code)); addEventListener('blur', 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'lari') jeda(); Suara.sekitar({ aktif: false }); } });
 { const t = $('tongkat'), i = t.firstChild, atur = e => { const r = t.getBoundingClientRect(); const R = r.width / 2; let x = (e.clientX - r.left - R) / (R * .74), y = (e.clientY - r.top - R) / (R * .74); const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } joy.x = x; joy.y = -y; i.style.transform = `translate(${x * R * .64}px,${y * R * .64}px)`; };
   t.onpointerdown = e => { joy.id = e.pointerId; t.setPointerCapture(e.pointerId); setOtomatis(false); atur(e); }; t.onpointermove = e => { if (e.pointerId === joy.id) atur(e); }; t.onpointerup = t.onpointercancel = () => { joy.id = null; joy.x = joy.y = 0; i.style.transform = ''; }; }
+// Browser HP tidak membuat klik untuk jari kedua, jadi tombol lomba menanggapi sentuhan langsung supaya tetap bisa dipakai sambil memegang tongkat
+for (const n of ['kanan', 'aksi', 'alatPeta']) { const el = $(n), jari = new Map(); el.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && e.pointerType === 'touch') jari.set(e.pointerId, b); }); addEventListener('pointercancel', e => jari.delete(e.pointerId)); addEventListener('pointerup', e => { const b = jari.get(e.pointerId); if (!b) return; jari.delete(e.pointerId); const r = b.getBoundingClientRect(); if (e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12) b.click(); }); el.addEventListener('touchend', e => { if (e.cancelable && e.target.closest('button')) e.preventDefault(); }, { passive: false }); }
 function setOtomatis(v) { if (!L) return; L.otomatis = v; $('tLari').textContent = v ? 'Berhenti' : 'Lari otomatis'; }
 $('tLari').onclick = () => setOtomatis(!L.otomatis); $('tCatat').onclick = () => catat(); $('tPeta').onclick = () => petaBesar(!P.besar); $('tJeda').onclick = () => jeda(); $('tPosisi').onclick = e => { e.currentTarget.blur(); tampilPosisi(); };
 

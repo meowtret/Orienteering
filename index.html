@@ -52,7 +52,7 @@ input[type=text]{text-transform:uppercase}input.biasa{text-transform:none}
 .kecil{font-size:14.5px;color:var(--redup)}
 /* saat lomba */
 #hud{position:fixed;inset:0;pointer-events:none}
-#hud button{pointer-events:auto}
+#hud button{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .papan{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;background:var(--kertas);color:#17251d;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px #0005}
 #waktu{font-size:30px;padding:7px 14px;font-variant-numeric:tabular-nums;min-width:92px}
 #sasaran{display:flex;align-items:center;gap:8px;padding:4px 12px;border-left:1px solid #17251d44;line-height:1.2}
